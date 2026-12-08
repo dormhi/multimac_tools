@@ -160,6 +160,11 @@ struct MultiMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var state = AppState.shared
 
+    init() {
+        // Yönetici olarak çalıştırıldıysa (--root-scan) arayüz açılmadan tarar ve çıkar.
+        AdminScan.runIfRequested()
+    }
+
     var body: some Scene {
         MenuBarExtra {
             LanguageRoot { MenuBarPanel().withStores(state) }
