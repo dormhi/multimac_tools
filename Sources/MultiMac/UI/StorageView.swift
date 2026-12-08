@@ -52,6 +52,12 @@ struct StorageView: View {
             Text(storage.lastError ?? "")
         }
         .onAppear { hasFDA = FullDiskAccess.isGranted }
+        // Sistem Ayarları'ndan dönünce izni yeniden kontrol et; yeni verildiyse diski baştan tara.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            let granted = FullDiskAccess.isGranted
+            if granted && !hasFDA && storage.root != nil && !storage.isScanning { storage.startScan() }
+            hasFDA = granted
+        }
     }
 
     // MARK: Parçalar
@@ -153,11 +159,15 @@ struct StorageView: View {
     }
 
     private func fdaBanner(count: Int) -> some View {
-        HStack {
+        HStack(spacing: 10) {
             Image(systemName: "lock.fill").foregroundStyle(.orange)
-            Text(L("\(count) klasör okunamadı. Tüm diski görmek için MultiMac'e Tam Disk Erişimi ver.", "\(count) folders couldn't be read. Give MultiMac Full Disk Access to see the whole disk.", "Не удалось прочитать папок: \(count). Дайте MultiMac полный доступ к диску, чтобы видеть весь диск."))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L("\(count) klasör okunamadı. Tüm diski görmek için MultiMac'e Tam Disk Erişimi ver.", "\(count) folders couldn't be read. Give MultiMac Full Disk Access to see the whole disk.", "Не удалось прочитать папок: \(count). Дайте MultiMac полный доступ к диску, чтобы видеть весь диск."))
+                Text(FullDiskAccess.staleHint).font(.caption).foregroundStyle(.secondary)
+            }
             Spacer()
             Button(L("Sistem Ayarlarını Aç", "Open System Settings", "Открыть Системные настройки")) { FullDiskAccess.openSettings() }
+            Button(L("Yeniden Başlat", "Relaunch", "Перезапустить")) { FullDiskAccess.relaunch() }
         }
         .font(.callout)
         .padding(.horizontal, 20)

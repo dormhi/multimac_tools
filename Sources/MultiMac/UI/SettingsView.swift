@@ -163,11 +163,17 @@ struct SettingsView: View {
                     HStack {
                         Badge(text: hasFDA ? L("Verildi", "Granted", "Предоставлен") : L("Verilmedi", "Not granted", "Не предоставлен"), color: hasFDA ? .green : .orange)
                         Button(L("Sistem Ayarlarını Aç", "Open System Settings", "Открыть Системные настройки")) { FullDiskAccess.openSettings() }
+                        if !hasFDA {
+                            Button(L("Yeniden Başlat", "Relaunch", "Перезапустить")) { FullDiskAccess.relaunch() }
+                        }
                     }
                 }
                 Text(L("Depolama haritasının tüm diski okuyabilmesi için gerekir. Sistem Ayarları › Gizlilik ve Güvenlik › Tam Disk Erişimi listesine MultiMac'i ekle, sonra uygulamayı yeniden başlat.", "Needed for the storage map to read the whole disk. Add MultiMac to System Settings › Privacy & Security › Full Disk Access, then restart the app.", "Нужен, чтобы карта хранилища могла прочитать весь диск. Добавьте MultiMac в Системные настройки › Конфиденциальность и безопасность › Полный доступ к диску, затем перезапустите приложение."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if !hasFDA {
+                    Text(FullDiskAccess.staleHint).font(.caption).foregroundStyle(.secondary)
+                }
             }
         }
         .formStyle(.grouped)
@@ -175,6 +181,9 @@ struct SettingsView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             PageHeader(title: MainTab.settings.title,
                        subtitle: L("Görünüm, dil, klasörler ve korunanlar", "Appearance, language, folders and protected items", "Оформление, язык, папки и защищённое")) { EmptyView() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            hasFDA = FullDiskAccess.isGranted
         }
         .onAppear {
             hasFDA = FullDiskAccess.isGranted
