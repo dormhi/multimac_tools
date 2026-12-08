@@ -46,6 +46,8 @@ enum Fmt {
         let f = RelativeDateTimeFormatter()
         f.locale = Locale(identifier: id)
         f.unitsStyle = .full
+        // "0 saniye sonra" yerine "şimdi" / "now"
+        f.dateTimeStyle = .named
         return f
     }
     nonisolated(unsafe) private static let relativeFormatters: [String: RelativeDateTimeFormatter] = [
