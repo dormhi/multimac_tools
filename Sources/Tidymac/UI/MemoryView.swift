@@ -39,6 +39,7 @@ struct MemoryView: View {
                     }
                     .padding(20)
                 }
+                .scrollAware()
                 .onChange(of: scrollTarget) { _, t in
                     guard let t else { return }
                     withAnimation { proxy.scrollTo(t, anchor: .top) }

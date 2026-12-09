@@ -1,11 +1,10 @@
 import SwiftUI
 import AppKit
 
-/// Otomasyon: MultiMac'in senin yerine yapabileceği iki iş. Her biri tek bir kart; kural soru-cevap biçiminde.
+/// Otomasyon: Tidymac'in senin yerine yapabileceği iki iş. Her biri tek bir kart; kural soru-cevap biçiminde.
 struct AutomationView: View {
     @EnvironmentObject private var cleanup: CleanupStore
     @EnvironmentObject private var relief: MemoryRelief
-    @EnvironmentObject private var monitor: SystemMonitor
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var smart: SmartStore
     @AppStorage(SmartAuto.enabledKey) private var smartOn = false
@@ -44,7 +43,7 @@ struct AutomationView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PageHeader(title: L("Otomasyon", "Automation", "Автоматизация"), subtitle: L("MultiMac'in senin yerine yapabileceği işler", "Jobs MultiMac can do for you", "Задачи, которые MultiMac может выполнять за вас"),
+            PageHeader(title: L("Otomasyon", "Automation", "Автоматизация"), subtitle: L("Tidymac'in senin yerine yapabileceği işler", "Jobs Tidymac can do for you", "Задачи, которые Tidymac может выполнять за вас"),
                        symbol: "wand.and.stars", color: .purple) {
                 HStack(spacing: 6) {
                     Badge(text: storageOn ? L("Önbellek: açık", "Caches: on", "Кэши: вкл.") : L("Önbellek: kapalı", "Caches: off", "Кэши: выкл."), color: storageOn ? .green : .secondary)
@@ -66,6 +65,7 @@ struct AutomationView: View {
                 }
                 .padding(24)
             }
+            .scrollAware()
         }
         .overlay {
             if let p = smart.progressCard { CleaningOverlay(progress: p) }
@@ -416,9 +416,8 @@ struct AutomationView: View {
 
             Divider()
             HStack(spacing: 10) {
-                Image(systemName: ramStatusSymbol.0).foregroundStyle(ramStatusSymbol.1)
-                Text(ramStatus).font(.callout).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Bellek her 3 sn'de güncellenir: yalnızca bu satır yeniden çizilsin, bütün sayfa değil.
+                RamStatusLine(ramOn: ramOn, hasApps: !ramApps.isEmpty)
                 Spacer()
                 Button {
                     confirmRelief = true
@@ -515,22 +514,6 @@ struct AutomationView: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(Color.accentColor.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
         )
-    }
-
-    private var ramStatusSymbol: (String, Color) {
-        guard ramOn else { return ("pause.circle", .secondary) }
-        return relief.conditionMet(monitor.memory) ? ("exclamationmark.circle.fill", .orange) : ("checkmark.circle.fill", .green)
-    }
-
-    private var ramStatus: String {
-        guard ramOn else { return L("Kapalı. Yalnızca \"Şimdi kapat\"a basınca listedekileri kapatır.", "Off. Quits the listed apps only when you click \"Quit now\".", "Выключено. Закрывает приложения из списка, только когда вы нажимаете «Закрыть сейчас».") }
-        guard !ramApps.isEmpty else { return L("Açık ama liste boş, bu yüzden hiçbir şey kapatılmaz.", "On, but the list is empty, so nothing will be quit.", "Включено, но список пуст, поэтому ничего не закроется.") }
-        guard relief.conditionMet(monitor.memory) else { return L("Bellek şu an rahat, kapatılacak bir şey yok.", "Memory is fine right now, nothing to quit.", "С памятью сейчас всё в порядке, закрывать нечего.") }
-        let names = relief.candidates().compactMap(\.localizedName)
-        let since = relief.conditionSince.map { L(" (\(Fmt.relative($0)) başladı)", " (started \(Fmt.relative($0)))", " (началось \(Fmt.relative($0)))") } ?? ""
-        return names.isEmpty
-            ? L("Koşul sağlanıyor\(since) ama listeden kapatılmaya uygun uygulama yok.", "Condition met\(since), but no app on the list can be quit.", "Условие выполнено\(since), но закрыть из списка нечего.")
-            : L("Koşul sağlanıyor\(since). Sırada: \(names.joined(separator: ", ")).", "Condition met\(since). Next up: \(names.joined(separator: ", ")).", "Условие выполнено\(since). Следующие: \(names.joined(separator: ", ")).")
     }
 
     // MARK: - Katlanan bölümler
@@ -785,4 +768,35 @@ struct FlowLayout: Layout {
         }
         return rows
     }
+}
+
+/// RAM kartının durum satırı: bellek izleyicisini yalnızca bu küçük görünüm dinler.
+private struct RamStatusLine: View {
+    @EnvironmentObject private var monitor: SystemMonitor
+    @EnvironmentObject private var relief: MemoryRelief
+    let ramOn: Bool
+    let hasApps: Bool
+
+    var body: some View {
+        Image(systemName: ramStatusSymbol.0).foregroundStyle(ramStatusSymbol.1)
+        Text(ramStatus).font(.callout).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var ramStatusSymbol: (String, Color) {
+        guard ramOn else { return ("pause.circle", .secondary) }
+        return relief.conditionMet(monitor.memory) ? ("exclamationmark.circle.fill", .orange) : ("checkmark.circle.fill", .green)
+    }
+
+    private var ramStatus: String {
+        guard ramOn else { return L("Kapalı. Yalnızca \"Şimdi kapat\"a basınca listedekileri kapatır.", "Off. Quits the listed apps only when you click \"Quit now\".", "Выключено. Закрывает приложения из списка, только когда вы нажимаете «Закрыть сейчас».") }
+        guard hasApps else { return L("Açık ama liste boş, bu yüzden hiçbir şey kapatılmaz.", "On, but the list is empty, so nothing will be quit.", "Включено, но список пуст, поэтому ничего не закроется.") }
+        guard relief.conditionMet(monitor.memory) else { return L("Bellek şu an rahat, kapatılacak bir şey yok.", "Memory is fine right now, nothing to quit.", "С памятью сейчас всё в порядке, закрывать нечего.") }
+        let names = relief.candidates().compactMap(\.localizedName)
+        let since = relief.conditionSince.map { L(" (\(Fmt.relative($0)) başladı)", " (started \(Fmt.relative($0)))", " (началось \(Fmt.relative($0)))") } ?? ""
+        return names.isEmpty
+            ? L("Koşul sağlanıyor\(since) ama listeden kapatılmaya uygun uygulama yok.", "Condition met\(since), but no app on the list can be quit.", "Условие выполнено\(since), но закрыть из списка нечего.")
+            : L("Koşul sağlanıyor\(since). Sırada: \(names.joined(separator: ", ")).", "Condition met\(since). Next up: \(names.joined(separator: ", ")).", "Условие выполнено\(since). Следующие: \(names.joined(separator: ", ")).")
+    }
+
 }

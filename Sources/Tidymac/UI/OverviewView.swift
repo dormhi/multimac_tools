@@ -38,11 +38,13 @@ struct OverviewView: View {
             .frame(maxWidth: 1200)
             .frame(maxWidth: .infinity)
         }
+        .scrollAware()
         .task { await processes.autoRefresh(every: 4) }
+        // Temizlik taraması ve disk ölçümü sırayla: ikisi aynı anda diski ve çekirdekleri doldurup kaydırmayı takıltıyordu.
         .task {
             if cleanup.items.isEmpty && !cleanup.isScanning { await cleanup.scanAll() }
+            await overview.measureIfNeeded()
         }
-        .task { await overview.measureIfNeeded() }
         .task { if !servers.loaded { await servers.refresh() } }
     }
 }

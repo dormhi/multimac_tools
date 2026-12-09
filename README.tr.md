@@ -1,10 +1,11 @@
 <p align="right"><a href="README.md">English</a> · <b>Türkçe</b></p>
 
 <p align="center">
-  <img src="docs/images/icon.png" width="128" height="128" alt="MultiMac ikonu">
+  <img src="docs/images/icon.png" width="128" height="128" alt="Tidymac ikonu">
 </p>
 
-<h1 align="center">MultiMac</h1>
+<h1 align="center">Tidymac</h1>
+<p align="center"><i>Eski adıyla MultiMac.</i></p>
 
 <p align="center">
   <b>Küçük Mac'ler için yerel ve hafif bir bakım uygulaması.</b><br>
@@ -23,7 +24,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/tr/overview.png" width="820" alt="MultiMac Genel Bakış: sağlık özeti, RAM / swap / disk göstergeleri, disk dağılımı ve temizlenebilir alan">
+  <img src="docs/images/tr/overview.png" width="820" alt="Tidymac Genel Bakış: sağlık özeti, RAM / swap / disk göstergeleri, disk dağılımı ve temizlenebilir alan">
 </p>
 
 > [!NOTE]
@@ -62,7 +63,7 @@
 bunların çoğunu *Sistem Verisi* altına toplar; çoğu "temizleyici" uygulama da ağırdır, Electron tabanlıdır ya da sahte
 bir "RAM hızlandırma" vaat eder.
 
-MultiMac bunun tersi: alanın ve belleğin tam olarak nereye gittiğini gösteren, **sistem dosyalarına değil yalnızca
+Tidymac bunun tersi: alanın ve belleğin tam olarak nereye gittiğini gösteren, **sistem dosyalarına değil yalnızca
 önbelleklere** dokunan ve menü çubuğunda sessizce duran küçük, yerel bir uygulama.
 
 ## Özellikler
@@ -80,14 +81,14 @@ MultiMac bunun tersi: alanın ve belleğin tam olarak nereye gittiğini göstere
 | 🛡️ **Asla dokunma listesi** | Bir öğeye veya projenin tamamına sağ tıklayıp kalıcı olarak hariç tut. Her tarama, kip, otomasyon ve silme motorunun kendisi buna uyar. |
 | 🌓 **Cam görünüm: Açık, Koyu veya Sistem** | Yumuşak mor, pembe ve turkuaz bir zemin üstünde buzlu cam kartlar ve yarı saydam kenar çubuğu; ana eylemler için degrade butonlar. Zemin bir kez çizilir, sonra yalnızca ölçeklenir. Tema *Ayarlar › Görünüm ve dil* bölümünden seçilir. Kenar çubuğu kaybolmak yerine çerçeveli ince bir simge rayına daralır. |
 | 🌐 **Türkçe, İngilizce ve Rusça** | Mac'in diline uyar (macOS Türkçe veya Rusçaysa o dil, değilse İngilizce); Ayarlar'dan istediğin an değiştirilebilir, yeniden başlatma gerekmez. |
-| 🪶 **Hafif** | Yerel SwiftUI, ~55 MB RAM, boştayken < %1 CPU. Root yok, yardımcı yok, arka plan servisi yok. Xcode olmadan derlenir. |
+| 🪶 **Hafif ve akıcı** | Yerel SwiftUI, ~55 MB RAM, boştayken < %1 CPU. Sayfalar ekranın tam yenileme hızında kayar: kartların arkasında canlı bulanıklık yok, ağır taramalar sırayla ve düşük öncelikte çalışır, kaydırırken üzerine gelme efektleri durur. Root yok, yardımcı yok, arka plan servisi yok. Xcode olmadan derlenir. |
 
 ## Ekran görüntüleri
 
 ### Menü çubuğu
 
 <p align="center">
-  <img src="docs/images/tr/menubar.png" width="380" alt="MultiMac menü paneli: RAM, swap ve disk halkaları, Hızlı Temizlik, bellek önerisi ve en çok bellek kullanan uygulamalar">
+  <img src="docs/images/tr/menubar.png" width="380" alt="Tidymac menü paneli: RAM, swap ve disk halkaları, Hızlı Temizlik, bellek önerisi ve en çok bellek kullanan uygulamalar">
 </p>
 
 Bellek baskısı yükselince menü çubuğundaki ikon uyarı simgesine dönüşür. Panelde RAM / swap / disk (her kutu ilgili
@@ -246,7 +247,7 @@ macOS'un *son kullanılma* tarihi her zaman güncellenmez; yoksa *bilinmiyor* sa
 önbelleğini siler; root ister ve sistemi bir süre yavaşlatır. [Mole](https://github.com/tw93/Mole) de swap / bellek
 ayarlarını aynı nedenle ("doğrudan sanal bellek işlemleri sistem çökmesi riski taşır") kaldırdı.
 
-Gerçekten bellek açmanın tek güvenli yolu kullanmadığın uygulamaları kapatmak. MultiMac bunu kolaylaştırır ve
+Gerçekten bellek açmanın tek güvenli yolu kullanmadığın uygulamaları kapatmak. Tidymac bunu kolaylaştırır ve
 istersen otomatikleştirir:
 
 - **Gör:** baskı, swap, 30 dakikalık grafik ve tüm yardımcı süreçleriyle gruplanmış uygulamalar.
@@ -269,7 +270,7 @@ taze bir bellekle geri gelir. Swap yorum kartı en iyi adayı (3 saatten uzun s�
 
 ## Güvenlik modeli
 
-MultiMac şüphede kalınca silmez:
+Tidymac şüphede kalınca silmez:
 
 1. **İzin listesi.** Otomasyon yalnızca bilinen önbellek konumlarını siler ve klasörlerin kendisini değil *içeriğini*
    siler.
@@ -289,8 +290,8 @@ MultiMac şüphede kalınca silmez:
 
 ### İndir (en kolayı)
 
-1. [Son sürümden](https://github.com/dormhi/multimac_tools/releases/latest) `MultiMac-<sürüm>.dmg` dosyasını indir.
-2. Aç ve **MultiMac**'i **Applications** (Uygulamalar) klasörüne sürükle.
+1. [Son sürümden](https://github.com/dormhi/tidymac/releases/latest) `Tidymac-<sürüm>.dmg` dosyasını indir.
+2. Aç ve **Tidymac**'i **Applications** (Uygulamalar) klasörüne sürükle.
 3. Uygulama notarize edilmediği için ilk açılış engellenir. *Sistem Ayarları › Gizlilik ve Güvenlik*'i aç, aşağı
    kaydır ve **Yine de Aç**'a tıkla (aşağıdaki [Gatekeeper](#gatekeeper-imzasız-uygulamayı-açmak) bölümüne bak).
 
@@ -304,32 +305,32 @@ macOS 15 Sequoia veya üstü ve Apple silicon gerekir.
 ### Derle ve kur
 
 ```bash
-git clone https://github.com/dormhi/multimac_tools.git
-cd multimac_tools
+git clone https://github.com/dormhi/tidymac.git
+cd tidymac
 ./scripts/build.sh --install
 ```
 
-Bu komut uygulamayı derler, `/Applications/MultiMac.app`'e kopyalar ve başlatır. Ana pencere açılır, ikon menü
+Bu komut uygulamayı derler, `/Applications/Tidymac.app`'e kopyalar ve başlatır. Ana pencere açılır, ikon menü
 çubuğunda belirir; Dock'ta tutmak için *sağ tık › Seçenekler › Dock'ta Tut*.
 
-<p align="center"><img src="docs/images/dock-icon.jpg" width="110" alt="Dock'ta MultiMac ikonu"></p>
+<p align="center"><img src="docs/images/dock-icon.jpg" width="110" alt="Dock'ta Tidymac ikonu"></p>
 
 ## Gatekeeper: imzasız uygulamayı açmak
 
-MultiMac ad-hoc imzalıdır ve notarize edilmemiştir. Kendin derlediğinde normal açılır. Sürüm DMG'sinden kurarsan
-ya da başka bir Mac'ten derlenmiş `MultiMac.app` kopyalarsan ve macOS *açılamıyor* derse:
+Tidymac ad-hoc imzalıdır ve notarize edilmemiştir. Kendin derlediğinde normal açılır. Sürüm DMG'sinden kurarsan
+ya da başka bir Mac'ten derlenmiş `Tidymac.app` kopyalarsan ve macOS *açılamıyor* derse:
 
 1. *Sistem Ayarları › Gizlilik ve Güvenlik* → aşağı kaydır → **Yine de Aç**, ya da
 2. karantina işaretini kaldır:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/MultiMac.app
+xattr -dr com.apple.quarantine /Applications/Tidymac.app
 ```
 
 ## Gerekli izinler
 
 - **Tam Disk Erişimi** (önerilir), depolama haritasının tüm diski okuyabilmesi için:
-  *Sistem Ayarları › Gizlilik ve Güvenlik › Tam Disk Erişimi* → `/Applications/MultiMac.app`'i ekle, sonra yeniden başlat.
+  *Sistem Ayarları › Gizlilik ve Güvenlik › Tam Disk Erişimi* → `/Applications/Tidymac.app`'i ekle, sonra yeniden başlat.
 - **Bildirimler**: otomatik temizlik, bellek uyarıları ve RAM rahatlatma için.
 - Tarama sırasında macOS bir kez Masaüstü, Belgeler, İndirilenler veya diğer uygulamaların verisi için izin isteyebilir.
 
@@ -387,11 +388,11 @@ yerleştirmez; uzun listeler lazy'dir.
 ## Kaynaktan derleme
 
 ```bash
-./scripts/build.sh            # → build/app.noindex/MultiMac.app
+./scripts/build.sh            # → build/app.noindex/Tidymac.app
 ./scripts/build.sh --install  # ayrıca /Applications'a kopyala ve başlat
-./scripts/make-dmg.sh         # kurulum görüntüsü: build/MultiMac-<sürüm>.dmg
+./scripts/make-dmg.sh         # kurulum görüntüsü: build/Tidymac-<sürüm>.dmg
 DEBUG=1 ./scripts/build.sh    # daha hızlı, optimizasyonsuz derleme
-SIGN_IDENTITY="MultiMac Local" ./scripts/build.sh --install   # izinler derlemeler arasında korunsun
+SIGN_IDENTITY="Tidymac Local" ./scripts/build.sh --install   # izinler derlemeler arasında korunsun
 ./scripts/make-icon.sh        # ikonu yeniden üret (kodda çiziliyor)
 ```
 
@@ -413,22 +414,28 @@ sudo rm /Library/Developer/CommandLineTools/usr/include/swift/module.modulemap
 ```bash
 # Bellek, disk, süreçler, temizlik taraması, kipler, otomasyon önizlemesi, dev server'lar ve depolama taramasını yazdırır.
 # Hiçbir şey silmez.
-/Applications/MultiMac.app/Contents/MacOS/MultiMac --selftest ~/Projects
+/Applications/Tidymac.app/Contents/MacOS/Tidymac --selftest ~/Projects
 
 # Yalnızca Akıllı Temizlik analizini yazdırır: adaylar, puanlar, bölümler ve nedenler. Hiçbir şey silmez.
-/Applications/MultiMac.app/Contents/MacOS/MultiMac --selftest --smart
+/Applications/Tidymac.app/Contents/MacOS/Tidymac --selftest --smart
 
 # Her sekmeyi ve menü panelini PNG olarak kaydeder (bu README'deki görüntüler böyle alındı).
-/Applications/MultiMac.app/Contents/MacOS/MultiMac --snapshot /tmp/multimac-shots
+/Applications/Tidymac.app/Contents/MacOS/Tidymac --snapshot /tmp/tidymac-shots
 
 # Ana pencereyi belirli bir sekmede açar (overview, cleanup, storage, memory, automation, smart, settings); `sample` ile ölçüm için.
-/Applications/MultiMac.app/Contents/MacOS/MultiMac --tab memory
+/Applications/Tidymac.app/Contents/MacOS/Tidymac --tab memory
+
+# Bir sayfayı birkaç saniye kendisi kaydırır ve kare sürelerini yazar (kare, fps, geciken kare, en kötü kare).
+/Applications/Tidymac.app/Contents/MacOS/Tidymac --scrolltest overview
 ```
+
+README ekran görüntüleri `TIDY_DEMO=1` ve örnek projelerle dolu bir klasörü gösteren `-projectRoots '("~/Developer")'`
+ile alınır; gerçek proje ve dosya adları görünmez.
 
 ## Proje yapısı
 
 ```
-Sources/MultiMac/
+Sources/Tidymac/
 ├── App/        Giriş noktası, AppState ve yönlendirme, --selftest / --snapshot
 ├── Core/       Bellek, disk ve süreç okuyucuları, dev server bulucu, uyarılar, RAM rahatlatma, genel bakış verisi
 ├── Cleanup/    Modeller ve otomasyon kuralları, tarayıcı, büyük dosya bulucu, silme motoru ve store
@@ -443,7 +450,7 @@ docs/images/    README görselleri (İngilizce, açık tema; tr/ altında Türk�
 ## Teşekkürler
 
 - Otomasyondaki önbellek hedef listeleri, yaş sınırları ve *sistem dosyası değil önbellek* yaklaşımı tw93'ün
-  [Mole](https://github.com/tw93/Mole) (MIT) projesinden ilham aldı. Kod kopyalanmadı; MultiMac bağımsız bir Swift
+  [Mole](https://github.com/tw93/Mole) (MIT) projesinden ilham aldı. Kod kopyalanmadı; Tidymac bağımsız bir Swift
   uygulamasıdır.
 - Treemap yerleşimi: *Squarified Treemaps* — Bruls, Huijsing ve van Wijk.
 

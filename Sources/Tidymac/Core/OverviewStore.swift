@@ -100,19 +100,30 @@ final class OverviewStore: ObservableObject {
 
         let jobs: [(String, String)] = order.flatMap { id in (groups[id]?.paths ?? []).map { (id, $0) } }
         var done = 0
+        // Arka planda, düşük öncelikte ve iki işçiyle: kaydırma ve çizim ile işlemci/disk için yarışmasın.
+        // Sonuçlar ekrana en fazla yarım saniyede bir yansır; her klasörde bütün kart yeniden çizilmez.
+        var pending: [String: Int64] = [:]
+        var lastPublish = Date()
         await withTaskGroup(of: (String, Int64).self) { group in
             var next = 0
             func add() {
                 let job = jobs[next]
                 next += 1
-                group.addTask(priority: .utility) { (job.0, DirectorySizer.allocatedSize(job.1)) }
+                group.addTask(priority: .background) { (job.0, DirectorySizer.allocatedSize(job.1)) }
             }
-            for _ in 0..<min(3, jobs.count) { add() }
+            for _ in 0..<min(2, jobs.count) { add() }
             while let (id, size) = await group.next() {
                 guard run == generation else { group.cancelAll(); return }
-                if let i = segments.firstIndex(where: { $0.id == id }) { segments[i].bytes += size }
+                pending[id, default: 0] += size
                 done += 1
-                progress = Double(done) / Double(max(1, jobs.count))
+                if Date().timeIntervalSince(lastPublish) > 0.5 || done == jobs.count {
+                    for (pid, bytes) in pending {
+                        if let i = segments.firstIndex(where: { $0.id == pid }) { segments[i].bytes += bytes }
+                    }
+                    pending = [:]
+                    progress = Double(done) / Double(max(1, jobs.count))
+                    lastPublish = Date()
+                }
                 if next < jobs.count { add() }
             }
         }

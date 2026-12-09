@@ -77,13 +77,13 @@ struct CardStyle: ViewModifier {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Gölge yok: kaydırırken her karede yeniden hesaplanması akıcılığı düşürüyordu.
-            // Cam hissi: düz yüzey + üstten alta sönen ince parlak kenar.
-            // Buzlu cam: arkadaki renkli zemin bulanıklaşır (GPU'da), üstüne ince beyaz ton.
+            // Canlı bulanıklık (Material) yok: kaydırırken her kart, her karede arkasını yeniden
+            // bulanıklaştırıyordu ve kaydırma 30 fps'e düşüyordu. Zemin zaten yumuşak bir degrade olduğundan
+            // aynı buzlu görünümü sabit bir "buğu" dolgusu veriyor; GPU'ya maliyeti tek bir düz katman.
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Surface.card)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .fill(Surface.frost)
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Surface.card))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -102,6 +102,7 @@ extension View {
 struct HoverHighlight: ViewModifier {
     var cornerRadius: CGFloat
     @State private var hovering = false
+    @Environment(\.isScrolling) private var isScrolling
 
     func body(content: Content) -> some View {
         content
@@ -111,10 +112,40 @@ struct HoverHighlight: ViewModifier {
             )
             .contentShape(Rectangle())
             .onHover { inside in
+                // Kaydırırken imlecin altından geçen her satır vurgulanıp imleç değiştirilmesin.
+                if isScrolling { if hovering { hovering = false }; return }
                 hovering = inside
                 if inside { NSCursor.pointingHand.set() } else { NSCursor.arrow.set() }
             }
+            .onChange(of: isScrolling) { _, scrolling in if scrolling && hovering { hovering = false } }
     }
+}
+
+private struct IsScrollingKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// Sayfa kaydırılıyor mu: üzerine gelme efektleri bu sırada durur.
+    var isScrolling: Bool {
+        get { self[IsScrollingKey.self] }
+        set { self[IsScrollingKey.self] = newValue }
+    }
+}
+
+/// Kaydırma başlayınca/bitince içerideki görünümlere haber verir (yalnızca iki kez, kare başına değil).
+struct ScrollAware: ViewModifier {
+    @State private var scrolling = false
+    func body(content: Content) -> some View {
+        content
+            .onScrollPhaseChange { _, phase in
+                let now = phase != .idle
+                if now != scrolling { scrolling = now }
+            }
+            .environment(\.isScrolling, scrolling)
+    }
+}
+
+extension View {
+    func scrollAware() -> some View { modifier(ScrollAware()) }
 }
 
 /// Ortak yüzey renkleri: cam görünüm. Pencere zemini renkli "aurora" görseli,
@@ -127,6 +158,12 @@ enum Surface {
     }
     /// Kart zemini: yarı saydam cam.
     static let card = dynamic(dark: NSColor(white: 1, alpha: 0.06), light: NSColor(white: 1, alpha: 0.3))
+    /// Buzlu camın sabit karşılığı: arkadaki renkleri bastıran yarı saydam buğu (bulanıklık hesaplanmaz).
+    static let frost = dynamic(dark: NSColor(red: 0.13, green: 0.11, blue: 0.20, alpha: 0.55),
+                               light: NSColor(white: 0.98, alpha: 0.50))
+    /// Ortada açılan kartlar (temizleniyor): neredeyse opak, altındaki ekran canlı bulanıklaştırılmaz.
+    static let overlayCard = dynamic(dark: NSColor(red: 0.12, green: 0.11, blue: 0.17, alpha: 0.97),
+                                     light: NSColor(white: 0.98, alpha: 0.97))
     /// Camın ince parlak kenarı. Düz renk (gradyan kenar işlemcide çiziliyordu).
     static let edge = dynamic(dark: NSColor(white: 1, alpha: 0.20), light: NSColor(white: 1, alpha: 0.85))
     /// Kenar çubuğu camı: kartlardan bir ton daha saydam.
@@ -143,7 +180,17 @@ enum Surface {
 
 extension Color {
     /// Renkli yazılar için: koyu temada rengi beyaza doğru açar (mor/mavi cam zeminde okunsun), açıkta aynen bırakır.
+    /// Aynı renk için her çizimde yeni bir dinamik NSColor üretilmesin (liste satırlarında yüzlerce kez çağrılıyor).
+    nonisolated(unsafe) private static var readableCache: [Color: Color] = [:]
+
     var readable: Color {
+        if let hit = Self.readableCache[self] { return hit }
+        let made = makeReadable
+        Self.readableCache[self] = made
+        return made
+    }
+
+    private var makeReadable: Color {
         let base = NSColor(self)
         return Color(nsColor: NSColor(name: nil) { a in
             guard a.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua else { return base }

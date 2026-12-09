@@ -26,13 +26,13 @@ jobs:
           sw_vers
           swiftc --version
 
-      - name: Build MultiMac.app
+      - name: Build Tidymac.app
         run: ./scripts/build.sh
 
       - name: Verify bundle
         run: |
-          APP=build/app.noindex/MultiMac.app
-          test -x "$APP/Contents/MacOS/MultiMac"
+          APP=build/app.noindex/Tidymac.app
+          test -x "$APP/Contents/MacOS/Tidymac"
           plutil -lint "$APP/Contents/Info.plist"
           codesign --verify --verbose "$APP"
-          file "$APP/Contents/MacOS/MultiMac"
+          file "$APP/Contents/MacOS/Tidymac"

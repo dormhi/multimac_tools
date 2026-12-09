@@ -136,6 +136,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if let i = args.firstIndex(of: "--tab"), i + 1 < args.count, let tab = MainTab(rawValue: args[i + 1]) {
                 state.tab = tab
             }
+            if let i = args.firstIndex(of: "--scrolltest"), i + 1 < args.count, let tab = MainTab(rawValue: args[i + 1]) {
+                state.tab = tab
+                Task { await ScrollTest.run() }
+            }
         }
         Notifier.requestAuthorization()
     }
@@ -159,7 +163,7 @@ extension View {
 }
 
 @main
-struct MultiMacApp: App {
+struct TidymacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var state = AppState.shared
 
@@ -176,7 +180,7 @@ struct MultiMacApp: App {
         }
         .menuBarExtraStyle(.window)
 
-        Window("MultiMac", id: "main") {
+        Window("Tidymac", id: "main") {
             LanguageRoot { MainWindow().withStores(state) }
         }
         .defaultSize(width: 1180, height: 760)

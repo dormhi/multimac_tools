@@ -283,7 +283,7 @@ enum SmartStorage {
     private static var dir: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory() + "/Library/Application Support")
-        return base.appendingPathComponent(Bundle.main.bundleIdentifier ?? "local.multimac", isDirectory: true)
+        return base.appendingPathComponent(Bundle.main.bundleIdentifier ?? "local.tidymac", isDirectory: true)
     }
     private static var historyURL: URL { dir.appendingPathComponent("smart-history.json") }
     private static var modelURL: URL { dir.appendingPathComponent("smart-model.json") }

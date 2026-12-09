@@ -166,7 +166,7 @@ struct StorageView: View {
         HStack(spacing: 10) {
             Image(systemName: "lock.fill").foregroundStyle(.orange)
             VStack(alignment: .leading, spacing: 2) {
-                Text(L("\(count) klasör okunamadı. Tüm diski görmek için MultiMac'e Tam Disk Erişimi ver.", "\(count) folders couldn't be read. Give MultiMac Full Disk Access to see the whole disk.", "Не удалось прочитать папок: \(count). Дайте MultiMac полный доступ к диску, чтобы видеть весь диск."))
+                Text(L("\(count) klasör okunamadı. Tüm diski görmek için Tidymac'e Tam Disk Erişimi ver.", "\(count) folders couldn't be read. Give Tidymac Full Disk Access to see the whole disk.", "Не удалось прочитать папок: \(count). Дайте Tidymac полный доступ к диску, чтобы видеть весь диск."))
                 Text(FullDiskAccess.staleHint).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()

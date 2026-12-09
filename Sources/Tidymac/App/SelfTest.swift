@@ -3,7 +3,7 @@ import SwiftUI
 
 import AppKit
 
-/// `MultiMac --snapshot <klasör>` : ana pencerenin her sekmesini PNG olarak kaydeder (görsel kontrol için).
+/// `Tidymac --snapshot <klasör>` : ana pencerenin her sekmesini PNG olarak kaydeder (görsel kontrol için).
 enum Snapshot {
     static var directory: String? {
         let args = CommandLine.arguments
@@ -20,6 +20,7 @@ enum Snapshot {
         Task { await state.servers.refresh() }
         Task { await state.smart.analyze() }
         try? await Task.sleep(nanoseconds: 45_000_000_000)  // taramalar bitsin
+        if ProcessInfo.processInfo.environment["TIDY_DEMO"] != nil { state.smart.keepOnlyDemo(roots: Prefs.roots) }
         if let root = state.storage.root {
             state.storage.selection = root.children.first { $0.kind == .directory }
         }
@@ -61,7 +62,7 @@ enum Snapshot {
     }
 }
 
-/// `MultiMac --selftest [klasör]` : hiçbir şey silmeden ölçümleri ve taramaları konsola yazar.
+/// `Tidymac --selftest [klasör]` : hiçbir şey silmeden ölçümleri ve taramaları konsola yazar.
 enum SelfTest {
     static var isRequested: Bool { CommandLine.arguments.contains("--selftest") }
 

@@ -75,7 +75,7 @@ enum AdminScan {
 
     // MARK: Yönetici süreci tarafı
 
-    /// `MultiMac --root-scan <yol-listesi> <çıktı>`: arayüz açılmadan çalışır ve çıkar.
+    /// `Tidymac --root-scan <yol-listesi> <çıktı>`: arayüz açılmadan çalışır ve çıkar.
     static func runIfRequested() {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--root-scan"), args.count > i + 2 else { return }
@@ -98,7 +98,7 @@ enum AdminScan {
 
     /// macOS'un standart yönetici parolası penceresini açar; şifreyi uygulama görmez.
     static func run(paths: [String]) async -> Outcome {
-        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("multimac-admin-\(UUID().uuidString)")
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("tidymac-admin-\(UUID().uuidString)")
         let listURL = dir.appendingPathComponent("paths.txt")
         let outURL = dir.appendingPathComponent("result.json")
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -114,9 +114,9 @@ enum AdminScan {
             "\"" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
         }
         let lang = UserDefaults.standard.string(forKey: Prefs.appLanguage) ?? "system"
-        let prompt = L("MultiMac, yalnızca yöneticinin okuyabildiği sistem klasörlerinin boyutunu ölçmek için izin istiyor. Hiçbir dosya değiştirilmez.",
-                       "MultiMac wants to measure the size of system folders that only an administrator can read. No files are changed.",
-                       "MultiMac хочет измерить размер системных папок, доступных только администратору. Файлы не изменяются.")
+        let prompt = L("Tidymac, yalnızca yöneticinin okuyabildiği sistem klasörlerinin boyutunu ölçmek için izin istiyor. Hiçbir dosya değiştirilmez.",
+                       "Tidymac wants to measure the size of system folders that only an administrator can read. No files are changed.",
+                       "Tidymac хочет измерить размер системных папок, доступных только администратору. Файлы не изменяются.")
         let script = "do shell script (quoted form of \(lit(exe))) & \" --root-scan \" & (quoted form of \(lit(listURL.path))) & \" \" & (quoted form of \(lit(outURL.path))) & \" -appLanguage \" & (quoted form of \(lit(lang))) with prompt \(lit(prompt)) with administrator privileges"
 
         let status: (Int32, String) = await Task.detached {

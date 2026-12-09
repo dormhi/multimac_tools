@@ -38,7 +38,7 @@ struct ProcessGroup: Identifiable {
 enum ProcessInspector {
     static let protectedNames: Set<String> = [
         "Finder", "Dock", "WindowServer", "loginwindow", "SystemUIServer", "ControlCenter",
-        "NotificationCenter", "Spotlight", "launchd", "MultiMac",
+        "NotificationCenter", "Spotlight", "launchd", "Tidymac",
     ]
 
     static let developerNames: Set<String> = [

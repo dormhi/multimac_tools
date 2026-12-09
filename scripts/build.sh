@@ -1,13 +1,13 @@
 #!/bin/bash
-# MultiMac'i Xcode ve SwiftPM olmadan, doğrudan swiftc ile derleyip .app paketi oluşturur.
-#   ./scripts/build.sh            → build/app.noindex/MultiMac.app
+# Tidymac'i Xcode ve SwiftPM olmadan, doğrudan swiftc ile derleyip .app paketi oluşturur.
+#   ./scripts/build.sh            → build/app.noindex/Tidymac.app
 #   ./scripts/build.sh --install  → ayrıca /Applications'a kopyalar ve başlatır
 #   DEBUG=1 ./scripts/build.sh    → optimizasyonsuz, hızlı derleme
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# ".noindex" klasörü Spotlight'ın bu kopyayı bulup ikinci bir "MultiMac" olarak kaydetmesini engeller.
-APP="build/app.noindex/MultiMac.app"
+# ".noindex" klasörü Spotlight'ın bu kopyayı bulup ikinci bir "Tidymac" olarak kaydetmesini engeller.
+APP="build/app.noindex/Tidymac.app"
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 OPT="-O"
 [[ "${DEBUG:-}" == "1" ]] && OPT="-Onone -g"
@@ -29,13 +29,13 @@ fi
 # shellcheck disable=SC2086
 swiftc $OPT ${EXTRA[@]+"${EXTRA[@]}"} -parse-as-library -swift-version 5 \
     -target arm64-apple-macos15.0 \
-    -module-name MultiMac \
-    -o build/MultiMac.bin \
+    -module-name Tidymac \
+    -o build/Tidymac.bin \
     $SOURCES
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-mv build/MultiMac.bin "$APP/Contents/MacOS/MultiMac"
+mv build/Tidymac.bin "$APP/Contents/MacOS/Tidymac"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
@@ -45,12 +45,12 @@ codesign --force --sign "$IDENTITY" "$APP"
 echo "✓ $APP hazır"
 
 if [[ "${1:-}" == "--install" ]]; then
-    pkill -x MultiMac 2>/dev/null || true
+    pkill -x Tidymac 2>/dev/null || true
     sleep 0.5
-    rm -rf /Applications/MultiMac.app
-    ditto "$APP" /Applications/MultiMac.app
+    rm -rf /Applications/Tidymac.app
+    ditto "$APP" /Applications/Tidymac.app
     # Build kopyasını LaunchServices'ten çıkar: Spotlight / "Birlikte Aç" yalnızca kurulu olanı görsün.
     "$LSREGISTER" -u "$APP" 2>/dev/null || true
-    open /Applications/MultiMac.app
-    echo "✓ /Applications/MultiMac.app kuruldu ve başlatıldı"
+    open /Applications/Tidymac.app
+    echo "✓ /Applications/Tidymac.app kuruldu ve başlatıldı"
 fi
