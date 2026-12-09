@@ -7,6 +7,13 @@ struct AutomationView: View {
     @EnvironmentObject private var relief: MemoryRelief
     @EnvironmentObject private var monitor: SystemMonitor
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var smart: SmartStore
+    @AppStorage(SmartAuto.enabledKey) private var smartOn = false
+    @AppStorage(SmartAuto.confidenceKey) private var smartConfidence = 0.9
+    @AppStorage(SmartAuto.intervalKey) private var smartInterval = 24
+    @AppStorage(SmartAuto.lastRunKey) private var smartLastRun = 0.0
+    @AppStorage(SmartAuto.lastBytesKey) private var smartLastBytes = 0
+    @State private var showSmartPreview = false
 
     // Önbellek temizliği
     @AppStorage(Prefs.autoStorageEnabled) private var storageOn = false
@@ -37,16 +44,18 @@ struct AutomationView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PageHeader(title: L("Otomasyon", "Automation", "Автоматизация"), subtitle: L("MultiMac'in senin yerine yapabileceği iki iş", "Two jobs MultiMac can do for you", "Две задачи, которые MultiMac может выполнять за вас"),
+            PageHeader(title: L("Otomasyon", "Automation", "Автоматизация"), subtitle: L("MultiMac'in senin yerine yapabileceği işler", "Jobs MultiMac can do for you", "Задачи, которые MultiMac может выполнять за вас"),
                        symbol: "wand.and.stars", color: .purple) {
                 HStack(spacing: 6) {
                     Badge(text: storageOn ? L("Önbellek: açık", "Caches: on", "Кэши: вкл.") : L("Önbellek: kapalı", "Caches: off", "Кэши: выкл."), color: storageOn ? .green : .secondary)
+                    Badge(text: smartOn ? L("Akıllı: açık", "Smart: on", "Умная: вкл.") : L("Akıllı: kapalı", "Smart: off", "Умная: выкл."), color: smartOn ? .smartAccent : .secondary)
                     Badge(text: ramOn ? L("RAM: açık", "RAM: on", "RAM: вкл.") : L("RAM: kapalı", "RAM: off", "RAM: выкл."), color: ramOn ? .green : .secondary)
                 }
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     storageCard
+                    smartCard
                     ramCard
                     Collapsible(title: L("Asla dokunulmayanlar", "Never touched", "Никогда не затрагивается"), symbol: "checkmark.shield.fill", color: .green,
                                 hint: L("Otomasyonun hiçbir koşulda silmediği şeyler", "Things automation never deletes", "То, что автоматизация никогда не удаляет"), isOpen: $showSafety) { safetyContent }
@@ -57,6 +66,9 @@ struct AutomationView: View {
                 }
                 .padding(24)
             }
+        }
+        .overlay {
+            if let p = smart.progressCard { CleaningOverlay(progress: p) }
         }
         .task { if cleanup.autoPreview == nil { await cleanup.previewAuto() } }
         .alert(L("Listedeki uygulamalar şimdi kapatılsın mı?", "Quit the apps on the list now?", "Закрыть приложения из списка сейчас?"), isPresented: $confirmRelief) {
@@ -143,6 +155,112 @@ struct AutomationView: View {
             if showPreview { previewList }
         }
         .card(padding: 18)
+    }
+
+    // MARK: - Akıllı kip kartı
+
+    private var smartCard: some View {
+        let candidates = smart.autoCandidates(confidence: smartConfidence)
+        let total = candidates.reduce(Int64(0)) { $0 + $1.size }
+        return VStack(alignment: .leading, spacing: 14) {
+            TaskHeader(title: L("Akıllı kip: temizliği modele bırak", "Smart mode: let the model clean", "Умный режим: доверить очистку модели"),
+                       subtitle: L("Akıllı Temizlik'in senin kararlarından öğrendiği model, yalnızca çok emin olduğu ve yeniden oluşturulabilen şeyleri kendisi temizler. Kişisel dosyalara, açık uygulamalara ve üzerinde çalıştığın projelere dokunmaz.",
+                                   "The model Smart Cleanup learned from your decisions cleans only what it's very sure about and what can be recreated. It never touches personal files, running apps or projects you're working on.",
+                                   "Модель, обученная на ваших решениях в Умной очистке, сама удаляет только то, в чём очень уверена и что можно создать заново. Личные файлы, запущенные приложения и активные проекты не затрагиваются."),
+                       symbol: "brain.head.profile", color: .smartAccent, isOn: $smartOn)
+
+            VStack(alignment: .leading, spacing: 10) {
+                QuestionRow(L("Ne sıklıkla?", "How often?", "Как часто?")) {
+                    PillPicker(selection: $smartInterval, options: [
+                        (24, L("Her gün", "Every day", "Каждый день")), (72, L("3 günde bir", "Every 3 days", "Раз в 3 дня")), (168, L("Her hafta", "Every week", "Каждую неделю")),
+                    ], custom: { L("\($0) saatte bir", "Every \($0) hours", "Каждые \($0) ч") })
+                }
+                QuestionRow(L("Ne kadar emin olsun?", "How sure must it be?", "Насколько уверенной?")) {
+                    PillPicker(selection: $smartConfidence, options: [
+                        (0.8, L("Dengeli · %80", "Balanced · 80%", "Сбалансированно · 80%")),
+                        (0.9, L("Temkinli · %90", "Careful · 90%", "Осторожно · 90%")),
+                        (0.95, L("Çok temkinli · %95", "Very careful · 95%", "Очень осторожно · 95%")),
+                    ], custom: { "\(Int($0 * 100))%" })
+                }
+                if !smart.isAutoReady {
+                    Label(L("Model seni henüz yeterince tanımıyor (\(smart.stats.decisions)/\(SmartAuto.minDecisions) karar). O zamana kadar hiçbir şey silmez. Akıllı Temizlik'te birkaç öneriyi temizle ya da \"Önerme\" de.",
+                            "The model doesn't know you well enough yet (\(smart.stats.decisions)/\(SmartAuto.minDecisions) decisions). Until then it deletes nothing. Clean or dismiss a few suggestions in Smart Cleanup.",
+                            "Модель ещё недостаточно вас знает (решений: \(smart.stats.decisions)/\(SmartAuto.minDecisions)). До тех пор ничего не удаляется. Очистите или отклоните несколько предложений в Умной очистке."),
+                          systemImage: "graduationcap.fill")
+                        .font(.caption).foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, questionWidth + 12)
+                }
+            }
+            .opacity(smartOn ? 1 : 0.6)
+
+            Divider()
+            HStack(spacing: 10) {
+                Image(systemName: smartOn ? "clock" : "pause.circle").foregroundStyle(.secondary)
+                Text(smartStatus(count: candidates.count, total: total)).font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer()
+                if smart.isAnalyzing { ProgressView().controlSize(.small) }
+                Button {
+                    showSmartPreview.toggle()
+                    if showSmartPreview && smart.analyzedAt == nil { Task { await smart.analyze() } }
+                } label: {
+                    Label(showSmartPreview ? L("Listeyi gizle", "Hide list", "Скрыть список") : L("Ne silinir?", "What gets deleted?", "Что будет удалено?"), systemImage: showSmartPreview ? "chevron.up" : "eye")
+                }
+                Button {
+                    Task { await smart.runAuto(automatic: false) }
+                } label: {
+                    Label(smart.isCleaning ? L("Temizleniyor…", "Cleaning…", "Очистка…") : L("Şimdi çalıştır", "Run now", "Запустить сейчас"), systemImage: "brain.head.profile")
+                }
+                .buttonStyle(.glassProminent)
+                .tint(.smartAccent)
+                .disabled(smart.isAnalyzing || smart.isCleaning || !smart.isAutoReady)
+            }
+            if showSmartPreview {
+                VStack(alignment: .leading, spacing: 6) {
+                    if candidates.isEmpty {
+                        Text(smart.analyzedAt == nil ? L("Analiz ediliyor…", "Analyzing…", "Анализ…")
+                                                     : L("Şu an modelin bu güvenle silebileceği bir şey yok.", "Nothing the model would delete at this confidence right now.", "Сейчас модели нечего удалять с такой уверенностью."))
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
+                    ForEach(candidates) { item in
+                        HStack(spacing: 8) {
+                            Image(systemName: item.kind.symbol).foregroundStyle(Color.smartAccent).frame(width: 18)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(item.title).lineLimit(1)
+                                Text(item.detail).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                            }
+                            Spacer()
+                            Text("%\(Int(item.score * 100))").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                            Text(Fmt.bytes(item.size)).font(.callout.monospacedDigit()).frame(width: 80, alignment: .trailing)
+                        }
+                    }
+                }
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Surface.inset))
+            }
+        }
+        .card(padding: 18)
+        .task { if smart.analyzedAt == nil && !smart.isAnalyzing { await smart.analyzeIfNeeded() } }
+    }
+
+    private func smartStatus(count: Int, total: Int64) -> String {
+        let next: String
+        if smartOn {
+            let at = Date(timeIntervalSince1970: smartLastRun + Double(smartInterval) * 3600)
+            next = at <= Date() ? L("Sıradaki tur birazdan.", "Next run soon.", "Следующий запуск скоро.")
+                                : L("Sıradaki tur \(Fmt.relative(at)).", "Next run \(Fmt.relative(at)).", "Следующий запуск \(Fmt.relative(at)).")
+        } else {
+            next = L("Kapalı.", "Off.", "Выключено.")
+        }
+        let now = count == 0 ? L("Şu an silinecek bir şey yok.", "Nothing to delete right now.", "Сейчас удалять нечего.")
+                             : L("Şu an \(count) öğe, \(Fmt.bytes(total)).", "Right now: \(count) items, \(Fmt.bytes(total)).", "Сейчас: объектов \(count), \(Fmt.bytes(total)).")
+        var text = now + " " + next
+        if smartLastRun > 0 {
+            let last = Date(timeIntervalSince1970: smartLastRun)
+            text += L(" Son tur \(Fmt.relative(last)): \(Fmt.bytes(Int64(smartLastBytes))).", " Last run \(Fmt.relative(last)): \(Fmt.bytes(Int64(smartLastBytes))).", " Последний запуск \(Fmt.relative(last)): \(Fmt.bytes(Int64(smartLastBytes))).")
+        }
+        return text
     }
 
     /// Disk eşiği tek bir seçimde: 0 = kapalı, aksi halde GB.

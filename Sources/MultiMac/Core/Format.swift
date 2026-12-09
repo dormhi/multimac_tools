@@ -134,6 +134,7 @@ enum Prefs {
     static func register() {
         AutoSettings.register()
         MemoryRelief.registerDefaults()
+        SmartAuto.register()
         let home = NSHomeDirectory()
         let candidates = ["Projects", "Developer", "Code", "dev", "src", "GitHub", "Documents/GitHub"]
             .map { home + "/" + $0 }

@@ -62,14 +62,46 @@ enum FeatureScale {
 
 // MARK: - Model
 
-/// Lojistik regresyon: p = σ(tür sabiti + Σ ağırlık × özellik).
-/// ~15 ağırlık + tür başına bir sabit; diskte ve bellekte 1 KB civarı. Her geri bildirimde tek adım öğrenir.
+/// İki katmanlı karar:
+/// 1. Lojistik regresyon: p = σ(tür sabiti + Σ ağırlık × özellik). Elle kurulmuş başlangıçla ilk günden makul,
+///    her geri bildirimde tek adım öğrenir ve önerinin "neden"ini açıklar.
+/// 2. Sinir ağı (SmartNet): tüm geçmiş kararlardan baştan eğitilir, tür/grup hafızasını ve özelliklerin
+///    birleşimlerini öğrenir. Yeterince ve iki yönlü (temizle / dokunma) karar biriktikçe payı artar (en çok %75).
 struct SmartModel: Codable {
     var version = 1
     var weights: [Double]
     var bias: [String: Double]
     /// Kaç geri bildirimden öğrendi
     var updates = 0
+    var net: SmartNet?
+    /// Sinir ağının son karardaki payı (0…0.75)
+    var netShare: Double?
+    /// Henüz örnek arşivine yazılmamış yeni kararlar (diske kaydedilmez)
+    var pending: [SmartExample] = []
+
+    private enum CodingKeys: String, CodingKey { case version, weights, bias, updates, net, netShare }
+
+    init(weights: [Double], bias: [String: Double]) {
+        self.weights = weights
+        self.bias = bias
+    }
+
+    struct Verdict {
+        var p: Double
+        var linear: Double
+        var network: Double?
+        var share: Double
+    }
+
+    /// Nihai puan: doğrusal model ile sinir ağının karışımı.
+    func verdict(_ x: FeatureVector, kind: SmartKind, extras: [Double]) -> Verdict {
+        let lin = score(x, kind: kind)
+        guard let net, net.isValid, let share = netShare, share > 0 else {
+            return Verdict(p: lin, linear: lin, network: nil, share: 0)
+        }
+        let nn = net.predict(SmartNet.input(x, kind: kind, extras: extras))
+        return Verdict(p: (1 - share) * lin + share * nn, linear: lin, network: nn, share: share)
+    }
 
     /// Başlangıç ağırlıkları: bugünkü kurallardan elle çıkarıldı. İlk gün de makul öneri verir.
     static let prior: SmartModel = {
@@ -112,7 +144,11 @@ struct SmartModel: Codable {
 
     /// Tek adımlık öğrenme. Ağırlıklar başlangıç değerlerine doğru hafifçe çekilir (L2),
     /// böylece tek bir karar modeli bozamaz.
-    mutating func learn(_ x: FeatureVector, kind: SmartKind, label: Double, weight: Double = 1) {
+    mutating func learn(_ x: FeatureVector, kind: SmartKind, label: Double, weight: Double = 1, extras: [Double]? = nil) {
+        if let extras {
+            pending.append(SmartExample(z: SmartNet.input(x, kind: kind, extras: extras), y: Float(label),
+                                        w: Float(weight), d: SmartHistory.today))
+        }
         let lr = 0.12 * weight
         let lambda = 0.02
         let p = score(x, kind: kind)
@@ -154,7 +190,23 @@ struct SmartHistory: Codable {
     var version = 1
     var records: [String: Record] = [:]
     var kinds: [String: KindStat] = [:]
+    /// Aynı uygulama / proje / klasör bazında kararlar (eski dosyalarda yok)
+    var groups: [String: KindStat]?
     var lastAnalysis: Double = 0
+
+    mutating func recordDecision(path: String, kind: SmartKind, accepted: Bool) {
+        let g = SmartExtras.group(path)
+        var all = groups ?? [:]
+        if accepted {
+            kinds[kind.rawValue, default: KindStat()].accepted += 1
+            all[g, default: KindStat()].accepted += 1
+        } else {
+            kinds[kind.rawValue, default: KindStat()].dismissed += 1
+            all[g, default: KindStat()].dismissed += 1
+        }
+        if all.count > 3_000 { all = Dictionary(uniqueKeysWithValues: all.sorted { $0.value.accepted + $0.value.dismissed > $1.value.accepted + $1.value.dismissed }.prefix(3_000).map { ($0.key, $0.value) }) }
+        groups = all
+    }
 
     static var today: Int { Int(Date().timeIntervalSince1970 / 86_400) }
 
@@ -235,6 +287,18 @@ enum SmartStorage {
     }
     private static var historyURL: URL { dir.appendingPathComponent("smart-history.json") }
     private static var modelURL: URL { dir.appendingPathComponent("smart-model.json") }
+    private static var examplesURL: URL { dir.appendingPathComponent("smart-examples.json") }
+
+    static func loadExamples() -> SmartExampleStore {
+        guard let data = try? Data(contentsOf: examplesURL),
+              let s = try? JSONDecoder().decode(SmartExampleStore.self, from: data) else { return SmartExampleStore() }
+        return s
+    }
+
+    static func save(_ s: SmartExampleStore) {
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        if let data = try? JSONEncoder().encode(s) { try? data.write(to: examplesURL, options: .atomic) }
+    }
 
     static func loadHistory() -> SmartHistory {
         guard let data = try? Data(contentsOf: historyURL),
@@ -263,13 +327,15 @@ enum SmartStorage {
     /// Boyut geçmişi (ham gözlem) korunur.
     static func resetLearning() {
         try? FileManager.default.removeItem(at: modelURL)
+        try? FileManager.default.removeItem(at: examplesURL)
         var h = loadHistory()
         for k in h.records.keys { h.records[k]?.muted = false }
         h.kinds = [:]
+        h.groups = nil
         save(h)
     }
 
     static var diskBytes: Int64 {
-        [historyURL, modelURL].reduce(0) { $0 + Int64((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
+        [historyURL, modelURL, examplesURL].reduce(0) { $0 + Int64((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
     }
 }

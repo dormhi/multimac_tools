@@ -42,27 +42,58 @@ struct SmartItem: Identifiable {
     var section: Section
     var facts: [SmartFact]
     var keepReason: KeepReason?
+    /// Sinir ağının girdisindeki hafıza bilgisi (karar anındaki hâli)
+    var extras: [Double] = []
+    /// Doğrusal modelin ve sinir ağının ayrı ayrı puanı (otomasyon ikisinin de emin olmasını ister)
+    var linearScore: Double = 0
+    var networkScore: Double?
 }
 
 /// Diskteki gözlem kaydı ve model: tek sırayla okunup yazılır (analiz, geri bildirim, temizlik kaydı).
 actor SmartDisk {
     static let shared = SmartDisk()
+    /// Örnek arşivi birkaç MB olabilir: bir kez okunup bellekte tutulur.
+    private var examples: SmartExampleStore?
 
     func update<T>(_ body: (inout SmartHistory, inout SmartModel) -> T) -> T {
         var h = SmartStorage.loadHistory()
         var m = SmartStorage.loadModel()
         let result = body(&h, &m)
+        if !m.pending.isEmpty { retrain(&m) }
         h.prune()
         SmartStorage.save(h)
         SmartStorage.save(m)
         return result
     }
 
+    /// Yeni kararları arşive ekler ve sinir ağını tüm arşivden yeniden eğitir.
+    private func retrain(_ m: inout SmartModel) {
+        var store = examples ?? SmartStorage.loadExamples()
+        store.append(m.pending)
+        m.pending = []
+        var net = (m.net?.isValid == true) ? m.net! : SmartNet()
+        net.train(on: store, today: SmartHistory.today)
+        m.net = net
+        // İki yönde de yeterli karar yoksa ağ tek tip cevap öğrenir: o zaman söz hakkı verilmez.
+        let n = Double(store.items.count)
+        m.netShare = (store.positives >= 3 && store.negatives >= 3) ? min(0.75, n / (n + 40)) : 0
+        examples = store
+        SmartStorage.save(store)
+    }
+
+    func exampleCount() -> Int {
+        if examples == nil { examples = SmartStorage.loadExamples() }
+        return examples?.items.count ?? 0
+    }
+
     func read<T>(_ body: (SmartHistory, SmartModel) -> T) -> T {
         body(SmartStorage.loadHistory(), SmartStorage.loadModel())
     }
 
-    func reset() { SmartStorage.resetLearning() }
+    func reset() {
+        examples = nil
+        SmartStorage.resetLearning()
+    }
 
     /// Normal temizlik ve hızlı temizlik de kaydedilir: "geri doldu mu?" sorusu için.
     func recordCleaned(_ items: [(id: String, size: Int64)]) {
@@ -78,6 +109,7 @@ final class SmartStore: ObservableObject {
     @Published private(set) var progress: Double = 0
     @Published private(set) var analyzedAt: Date?
     @Published private(set) var lastResult: CleanupResult?
+    @Published private(set) var progressCard: CleaningProgress?
     @Published var selected: Set<String> = []
     /// Model kartı için özet
     @Published private(set) var stats = Stats()
@@ -89,6 +121,9 @@ final class SmartStore: ObservableObject {
         var hidden = 0
         var diskBytes: Int64 = 0
         var topWeights: [(SmartFeature, Double)] = []
+        var examples = 0
+        var netShare: Double = 0
+        var netLoss: Double?
     }
 
     var onDiskChanged: (() -> Void)?
@@ -249,7 +284,8 @@ final class SmartStore: ObservableObject {
         -> (items: [SmartItem], stats: Stats) {
         let now = Date().timeIntervalSince1970
         let homePath = NSHomeDirectory()
-        learnFromOutcomes(&h, &m)
+        let diskUsed = SmartExtras.diskUsedFraction
+        learnFromOutcomes(&h, &m, diskUsed: diskUsed)
 
         var items: [SmartItem] = []
         var hidden = 0
@@ -286,7 +322,9 @@ final class SmartStore: ObservableObject {
             x[.regenerable] = c.regenerable ? 1 : 0
             x[.cleanedBefore] = Double(min(cleanedTimes, 5)) / 5
 
-            let score = m.score(x, kind: c.kind)
+            let extras = SmartExtras.make(path: c.id, kind: c.kind, history: h, diskUsed: diskUsed)
+            let verdict = m.verdict(x, kind: c.kind, extras: extras)
+            let score = verdict.p
 
             // Gerçekler: puana en çok katkı verenlerden metne dönüşebilenler
             var facts: [SmartFact] = []
@@ -310,6 +348,9 @@ final class SmartStore: ObservableObject {
 
             var item = SmartItem(id: c.id, kind: c.kind, title: c.title, detail: c.detail, urls: c.urls, action: c.action,
                                  size: s.size, features: x, score: score, section: .suggest, facts: facts)
+            item.extras = extras
+            item.linearScore = verdict.linear
+            item.networkScore = verdict.network
 
             let stat = h.kinds[c.kind.rawValue] ?? SmartHistory.KindStat()
             let inPersonalPlace = c.urls.contains { u in
@@ -359,12 +400,15 @@ final class SmartStore: ObservableObject {
         stats.diskBytes = SmartStorage.diskBytes
         stats.topWeights = SmartFeature.allCases.map { ($0, m.weights[$0.rawValue]) }
             .sorted { abs($0.1) > abs($1.1) }
+        stats.examples = m.net?.trainedOn ?? 0
+        stats.netShare = m.netShare ?? 0
+        stats.netLoss = m.net.map { Double($0.loss) }
         return stats
     }
 
     /// Dolaylı etiketler: modelin önerisiyle temizlenen şey 7 gün içinde geri dolduysa yanlış öneriydi,
     /// 30 gün boyunca geri gelmediyse doğru öneriydi.
-    nonisolated private static func learnFromOutcomes(_ h: inout SmartHistory, _ m: inout SmartModel) {
+    nonisolated private static func learnFromOutcomes(_ h: inout SmartHistory, _ m: inout SmartModel, diskUsed: Double) {
         let today = SmartHistory.today
         for (path, var r) in h.records {
             var changed = false
@@ -376,12 +420,13 @@ final class SmartStore: ObservableObject {
                     continue
                 }
                 let refilled = r.samples.contains { $0.d > ev.d && $0.d <= ev.d + 7 && $0.s >= max(ev.s / 2, 20_000_000) }
+                let extras = SmartExtras.make(path: path, kind: kind, history: h, diskUsed: diskUsed)
                 if refilled {
-                    m.learn(x, kind: kind, label: 0, weight: 0.5)
+                    m.learn(x, kind: kind, label: 0, weight: 0.5, extras: extras)
                     r.cleaned[i].resolved = true
                     changed = true
                 } else if today - ev.d >= 30 {
-                    m.learn(x, kind: kind, label: 1, weight: 0.5)
+                    m.learn(x, kind: kind, label: 1, weight: 0.5, extras: extras)
                     r.cleaned[i].resolved = true
                     changed = true
                 }
@@ -401,14 +446,17 @@ final class SmartStore: ObservableObject {
         let x = item.features
         let kind = item.kind
         let id = item.id
+        let extras = item.extras
         Task {
             let updates = await SmartDisk.shared.update { h, m in
                 h.records[id, default: SmartHistory.Record()].muted = true
-                h.kinds[kind.rawValue, default: SmartHistory.KindStat()].dismissed += 1
-                m.learn(x, kind: kind, label: 0)
-                return m.updates
+                h.recordDecision(path: id, kind: kind, accepted: false)
+                m.learn(x, kind: kind, label: 0, extras: extras)
+                return (m.updates, m.netShare ?? 0)
             }
-            stats.updates = updates
+            stats.updates = updates.0
+            stats.netShare = updates.1
+            stats.examples += 1
         }
     }
 
@@ -419,10 +467,12 @@ final class SmartStore: ObservableObject {
         NSPasteboard.general.setString(cmd, forType: .string)
         let x = item.features
         let kind = item.kind
+        let id = item.id
+        let extras = item.extras
         Task {
             await SmartDisk.shared.update { h, m in
-                h.kinds[kind.rawValue, default: SmartHistory.KindStat()].accepted += 1
-                m.learn(x, kind: kind, label: 1, weight: 0.5)
+                h.recordDecision(path: id, kind: kind, accepted: true)
+                m.learn(x, kind: kind, label: 1, weight: 0.5, extras: extras)
             }
         }
     }
@@ -430,6 +480,13 @@ final class SmartStore: ObservableObject {
     func cleanSelected() async {
         let targets = selectedItems
         guard !targets.isEmpty, !isCleaning else { return }
+        await perform(targets, userDecision: true, showProgress: true)
+    }
+
+    /// userDecision: kullanıcı kendisi seçtiyse model bunu "temizle" kararı olarak öğrenir.
+    /// Otomasyonun yaptığı temizlik karar sayılmaz; yalnızca sonucu (geri doldu mu?) sonradan öğrenilir.
+    @discardableResult
+    private func perform(_ targets: [SmartItem], userDecision: Bool, showProgress: Bool) async -> CleanupResult {
         isCleaning = true
         let toTrash = UserDefaults.standard.bool(forKey: Prefs.deleteToTrash)
         let cleanupItems: [CleanupItem] = targets.map { t in
@@ -440,26 +497,98 @@ final class SmartStore: ObservableObject {
             ci.size = t.size
             return ci
         }
-        let result = await Task.detached(priority: .userInitiated) {
-            CleanupEngine.clean(cleanupItems, toTrash: toTrash)
-        }.value
-        lastResult = result
-        let records = targets.map { ($0.id, $0.size, $0.features, $0.kind) }
-        let updates = await SmartDisk.shared.update { h, m in
-            for (id, size, x, kind) in records {
-                h.recordCleaned(path: id, size: size, features: x, kind: kind)
-                h.kinds[kind.rawValue, default: SmartHistory.KindStat()].accepted += 1
-                m.learn(x, kind: kind, label: 1)
+        if showProgress {
+            progressCard = CleaningProgress(total: cleanupItems.count, toTrash: toTrash, goal: cleanupItems.reduce(0) { $0 + $1.size })
+        }
+        let result = await Task.detached(priority: showProgress ? .userInitiated : .background) {
+            CleanupEngine.clean(cleanupItems, toTrash: toTrash) { done, _, title, freed in
+                Task { @MainActor [weak self] in
+                    guard let self, self.progressCard?.phase == .cleaning else { return }
+                    self.progressCard?.done = max(self.progressCard?.done ?? 0, done)
+                    self.progressCard?.current = title
+                    self.progressCard?.freed = freed
+                }
             }
-            return m.updates
+        }.value
+        progressCard?.freed = result.freed
+        progressCard?.phase = .refreshing
+        defer { progressCard = nil }
+        lastResult = result
+        let records = targets.map { ($0.id, $0.size, $0.features, $0.kind, $0.extras) }
+        let updates = await SmartDisk.shared.update { h, m in
+            for (id, size, x, kind, extras) in records {
+                h.recordCleaned(path: id, size: size, features: x, kind: kind)
+                if userDecision {
+                    h.recordDecision(path: id, kind: kind, accepted: true)
+                    m.learn(x, kind: kind, label: 1, extras: extras)
+                }
+            }
+            return (m.updates, m.netShare ?? 0)
         }
         let cleanedIDs = Set(targets.map(\.id))
         items.removeAll { cleanedIDs.contains($0.id) }
         selected.subtract(cleanedIDs)
-        stats.updates = updates
-        stats.decisions += targets.count
+        stats.updates = updates.0
+        stats.netShare = updates.1
+        if userDecision {
+            stats.decisions += targets.count
+            stats.examples += targets.count
+        }
         isCleaning = false
         onDiskChanged?()
+        return result
+    }
+
+    // MARK: Akıllı otomasyon
+
+    /// Otomasyonun modele bırakıldığı kip: yalnızca iki modelin de emin olduğu, yeniden oluşturulabilen öğeler.
+    func autoCandidates(confidence: Double) -> [SmartItem] {
+        suggestions.filter { item in
+            guard isDeletable(item), !SmartAuto.excludedKinds.contains(item.kind) else { return false }
+            let x = item.features
+            guard x[.regenerable] >= 1, x[.ownerRunning] == 0, x[.projectBusy] == 0, x[.regrows] == 0 else { return false }
+            guard item.score >= confidence, item.linearScore >= confidence - 0.15 else { return false }
+            if let nn = item.networkScore, nn < confidence - 0.1 { return false }
+            return true
+        }
+    }
+
+    var isAutoReady: Bool { stats.decisions >= SmartAuto.minDecisions }
+
+    /// Zamanı geldiyse arka planda analiz edip modelin emin olduklarını temizler (15 dakikalık turda çağrılır).
+    func autoRunIfNeeded() async {
+        let d = UserDefaults.standard
+        guard d.bool(forKey: SmartAuto.enabledKey), !isAnalyzing, !isCleaning else { return }
+        let hours = max(1, d.integer(forKey: SmartAuto.intervalKey))
+        let last = d.double(forKey: SmartAuto.lastRunKey)
+        guard Date().timeIntervalSince1970 - last >= Double(hours) * 3600 else { return }
+        await runAuto(automatic: true)
+    }
+
+    @discardableResult
+    func runAuto(automatic: Bool) async -> CleanupResult? {
+        guard !isAnalyzing, !isCleaning else { return nil }
+        await analyze(priority: automatic ? .background : .userInitiated)
+        let d = UserDefaults.standard
+        d.set(Date().timeIntervalSince1970, forKey: SmartAuto.lastRunKey)
+        guard isAutoReady else {
+            d.set(0, forKey: SmartAuto.lastBytesKey)
+            return nil
+        }
+        let targets = autoCandidates(confidence: d.double(forKey: SmartAuto.confidenceKey))
+        guard !targets.isEmpty else {
+            d.set(0, forKey: SmartAuto.lastBytesKey)
+            return CleanupResult()
+        }
+        let result = await perform(targets, userDecision: false, showProgress: !automatic)
+        d.set(Int(result.freed), forKey: SmartAuto.lastBytesKey)
+        if automatic, result.freed > 50_000_000, d.bool(forKey: Prefs.notifyAfterClean) {
+            Notifier.post(title: L("Akıllı otomasyon temizledi", "Smart automation cleaned up", "Умная автоматизация выполнила очистку"),
+                          body: L("Model \(result.cleanedItems) öğeyi temizledi, \(Fmt.bytes(result.freed)) yer açıldı.",
+                                  "The model cleaned \(result.cleanedItems) items and freed \(Fmt.bytes(result.freed)).",
+                                  "Модель очистила объектов: \(result.cleanedItems), освобождено \(Fmt.bytes(result.freed))."))
+        }
+        return result
     }
 
     func resetLearning() async {
@@ -480,5 +609,26 @@ private extension SmartItem.Section {
         case .regrows: 1
         case .keep: 2
         }
+    }
+}
+
+/// Akıllı otomasyonun ayarları.
+enum SmartAuto {
+    static let enabledKey = "smartAuto.enabled"
+    static let confidenceKey = "smartAuto.confidence"
+    static let intervalKey = "smartAuto.intervalHours"
+    static let lastRunKey = "smartAuto.lastRun"
+    static let lastBytesKey = "smartAuto.lastBytes"
+    /// Model bu kadar karar görmeden otomasyon hiçbir şey silmez.
+    static let minDecisions = 10
+    /// Kişisel olabilecek türler: otomasyon bunları asla silmez, yalnızca önerir.
+    static let excludedKinds: Set<SmartKind> = [.largeFile, .unusedApp, .backup, .mailDownloads]
+
+    static func register() {
+        UserDefaults.standard.register(defaults: [
+            enabledKey: false,
+            confidenceKey: 0.9,
+            intervalKey: 24,
+        ])
     }
 }

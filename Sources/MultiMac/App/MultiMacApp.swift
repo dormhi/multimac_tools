@@ -85,7 +85,10 @@ final class AppState: ObservableObject {
             self?.overview.invalidate()
         }
         // Otomatik kontrol (15 dk'da bir) arka plandayken günde bir kez sessiz gözlem yapar: öğrenme için boyut geçmişi.
-        cleanup.onIdleTick = { [weak self] in await self?.smart.dailyObservationIfNeeded() }
+        cleanup.onIdleTick = { [weak self] in
+            await self?.smart.autoRunIfNeeded()
+            await self?.smart.dailyObservationIfNeeded()
+        }
     }
 
     func showCleanup(category: CleanupCategory? = nil, projects: Bool = false,
