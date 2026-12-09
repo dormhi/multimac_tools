@@ -7,8 +7,9 @@ struct MainWindow: View {
     @AppStorage("sidebarCompact") private var compact = false
 
     /// Ray genişliği: VS Code / Slack simge şeritleriyle aynı oranda.
-    static let railWidth: CGFloat = 52
-    static let sidebarWidth: CGFloat = 224
+    static let railWidth: CGFloat = 56
+    /// En uzun satır (Temizlik + boyut rozeti, Akıllı Temizlik + sayı) tam sığacak kadar.
+    static let sidebarWidth: CGFloat = 200
 
     var body: some View {
         // Tek düzen: renkli zemin pencerenin tamamında (başlık çubuğu dahil), kenar çubuğu üstünde cam şerit.
@@ -16,8 +17,11 @@ struct MainWindow: View {
             SidebarView(compact: compact)
                 .frame(width: compact ? Self.railWidth : Self.sidebarWidth)
                 .frame(maxHeight: .infinity)
-                .background(Surface.rail.ignoresSafeArea())
-            Rectangle().fill(Surface.edge).frame(width: 1).ignoresSafeArea()
+                // Rayda zemin tonu ve ayırıcı çizgi yok: simgeler kendi küçük çerçevesinde durur.
+                .background((compact ? Color.clear : Surface.rail).ignoresSafeArea())
+            if !compact {
+                Rectangle().fill(Surface.edge).frame(width: 1).ignoresSafeArea()
+            }
             detail
         }
         .background(AuroraBackground().ignoresSafeArea())
@@ -80,10 +84,18 @@ private struct SidebarView: View {
                 ForEach(MainTab.allCases.filter { $0 != .settings }) { tab in
                     sidebarRow(tab)
                 }
-                Divider().padding(.vertical, 8).padding(.horizontal, compact ? 14 : 6)
+                Divider().padding(.vertical, compact ? 4 : 8).padding(.horizontal, compact ? 8 : 6)
                 sidebarRow(.settings)
             }
-            .padding(.horizontal, compact ? 0 : 10)
+            .padding(compact ? 4 : 0)
+            .background {
+                if compact {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Surface.card)
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Surface.edge, lineWidth: 0.5))
+                }
+            }
+            .padding(.horizontal, compact ? 6 : 8)
             .padding(.top, 4)
         }
         .safeAreaInset(edge: .top) { brand }

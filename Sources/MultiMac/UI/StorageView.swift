@@ -16,8 +16,12 @@ struct StorageView: View {
             if storage.isScanning {
                 scanning
             } else if let focus = storage.focus {
-                if let root = storage.root, root.inaccessibleCount > 0, !hasFDA {
-                    fdaBanner(count: root.inaccessibleCount)
+                if let root = storage.root, root.inaccessibleCount > 0 {
+                    if !hasFDA {
+                        fdaBanner(count: root.inaccessibleCount)
+                    } else if !root.deniedPaths.isEmpty && !storage.adminDone {
+                        adminBanner(count: root.deniedPaths.count)
+                    }
                 }
                 breadcrumb(focus)
                 HSplitView {
@@ -45,7 +49,7 @@ struct StorageView: View {
         } message: { node in
             Text(deleteMessage(node))
         }
-        .alert(L("Silinemedi", "Couldn't Delete", "Не удалось удалить"), isPresented: Binding(get: { storage.lastError != nil },
+        .alert(L("İşlem tamamlanamadı", "Couldn't Complete", "Не удалось выполнить"), isPresented: Binding(get: { storage.lastError != nil },
                                                   set: { if !$0 { storage.lastError = nil } })) {
             Button(L("Tamam", "OK", "ОК"), role: .cancel) {}
         } message: {
@@ -173,6 +177,30 @@ struct StorageView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
         .background(.orange.opacity(0.1))
+    }
+
+    /// Tam Disk Erişimi varken kalan engel: sahibi root olan klasörler. Bunlar yalnızca yönetici parolasıyla okunur.
+    private func adminBanner(count: Int) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "lock.shield.fill").foregroundStyle(.blue)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L("\(count) sistem klasörünü yalnızca yönetici okuyabilir.", "\(count) system folders can only be read by an administrator.", "Системных папок, доступных только администратору: \(count)."))
+                Text(L("Tam Disk Erişimi bunları açmaz. Boyutlarını görmek için bir kez yönetici parolası gir; hiçbir dosya değiştirilmez.",
+                       "Full Disk Access doesn't cover these. Enter an administrator password once to measure them; no files are changed.",
+                       "Полный доступ к диску их не открывает. Введите пароль администратора, чтобы измерить их; файлы не изменяются."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if storage.adminScanning {
+                ProgressView().controlSize(.small)
+            } else {
+                Button(L("Yönetici Olarak Tara", "Scan as Administrator", "Сканировать как администратор")) { storage.adminScan() }
+            }
+        }
+        .font(.callout)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
+        .background(.blue.opacity(0.08))
     }
 
     private func breadcrumb(_ focus: FileNode) -> some View {

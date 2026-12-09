@@ -5,7 +5,7 @@ final class FileNode: Identifiable {
     enum Kind { case directory, file, smallFiles, unscanned }
 
     var id: ObjectIdentifier { ObjectIdentifier(self) }
-    let name: String
+    private(set) var name: String
     let kind: Kind
     var size: Int64
     var fileCount: Int = 0
@@ -15,6 +15,10 @@ final class FileNode: Identifiable {
     var isCollapsed = false
     var isInaccessible = false
     var inaccessibleCount = 0
+    /// Ağacın dışından bağlanan düğüm için mutlak yol (ör. sistem birimi "/"); alt öğelerin yolu buradan türer.
+    var absolutePath: String?
+    /// Yalnızca kökte dolu: okunamayan klasörlerin tam yolları (yönetici taraması bunları doldurur).
+    var deniedPaths: [String] = []
 
     // Tarama sırasında geçici alanlar
     fileprivate var level = 0
@@ -27,7 +31,10 @@ final class FileNode: Identifiable {
         self.size = size
     }
 
+    func rename(_ newName: String) { name = newName }
+
     var path: String {
+        if let absolutePath { return absolutePath }
         guard let parent else { return name }
         return (parent.path as NSString).appendingPathComponent(name)
     }
@@ -40,7 +47,9 @@ final class FileNode: Identifiable {
         return name
     }
 
-    var isDeletable: Bool { (kind == .file || kind == .directory) && parent != nil }
+    var isDeletable: Bool {
+        (kind == .file || kind == .directory) && parent != nil && absolutePath == nil && !SystemVolume.contains(path)
+    }
     var canOpen: Bool { kind == .directory && (!children.isEmpty || isCollapsed) }
 
     /// Açıklama metni o anki dille üretilir; dil değişince yeniden hesaplanır.
@@ -82,7 +91,7 @@ enum DiskScanner {
     /// - pruneBelow: bu boyuttan küçük klasörlerin alt ağacı bellekte tutulmaz (8 GB RAM dostu).
     /// - fileThreshold: bundan küçük dosyalar "küçük dosyalar" bloğunda toplanır.
     static func scan(path: String, pruneBelow: Int64 = 8_000_000, fileThreshold: Int64 = 2_000_000,
-                     maxChildren: Int = 400, token: CancelToken,
+                     maxChildren: Int = 400, skip: Set<String> = [], token: CancelToken,
                      progress: @escaping (ScanProgress) -> Void) -> FileNode? {
         var stack: [FileNode] = []
         var root: FileNode?
@@ -90,6 +99,8 @@ enum DiskScanner {
         var prog = ScanProgress()
         var lastReport = Date()
         var tick = 0
+        var denied: [String] = []
+        var skipping = Set<ObjectIdentifier>()
 
         func finalize(_ node: FileNode) {
             if node.smallCount > 0 {
@@ -127,10 +138,10 @@ enum DiskScanner {
             }
         }
 
-        FTSWalker.walk(path) { ent in
+        FTSWalker.walkSkipping(path) { ent in
             tick += 1
             if tick & 1023 == 0 {
-                if token.isCancelled { return false }
+                if token.isCancelled { return .stop }
                 let now = Date()
                 if now.timeIntervalSince(lastReport) > 0.15 {
                     lastReport = now
@@ -147,13 +158,20 @@ enum DiskScanner {
                                     size: FTSWalker.allocated(ent))
                 node.level = level
                 stack.append(node)
+                if !skip.isEmpty, skip.contains(String(cString: ent.pointee.fts_path)) {
+                    // fts bu klasör için hemen FTS_DP döner; orada ağaca eklemeden atılır.
+                    skipping.insert(node.id)
+                    return .skip
+                }
 
             case FTS_DP:
                 guard let node = stack.popLast() else { break }
+                if skipping.remove(node.id) != nil { break }
                 finalize(node)
                 attach(node)
 
             case FTS_DNR, FTS_ERR:
+                if info == FTS_DNR, denied.count < 20_000 { denied.append(String(cString: ent.pointee.fts_path)) }
                 if let top = stack.last, top.level == level {
                     stack.removeLast()
                     top.isInaccessible = true
@@ -192,7 +210,7 @@ enum DiskScanner {
             default:
                 break
             }
-            return true
+            return .continue
         }
 
         if token.isCancelled { return nil }
@@ -201,6 +219,7 @@ enum DiskScanner {
             finalize(node)
             attach(node)
         }
+        root?.deniedPaths = denied
         return root
     }
 }
