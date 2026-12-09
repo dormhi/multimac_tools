@@ -198,7 +198,7 @@ enum CleanupScanner {
         .init(path: "Library/Caches/typescript", title: "TypeScript önbelleği", auto: true, selected: true, contentsOnly: true),
         .init(path: "Library/Caches/CocoaPods", title: "CocoaPods önbelleği", auto: true, selected: true, contentsOnly: true),
         .init(path: ".cargo/registry/cache", title: "Cargo indirmeleri", auto: true, selected: true, contentsOnly: true),
-        // Mole'un listesinden: yeniden oluşturulabilen araç önbellekleri
+        // Yeniden oluşturulabilen araç önbellekleri
         .init(path: "Library/Caches/pypoetry", title: "Poetry önbelleği", auto: true, selected: true, contentsOnly: true),
         .init(path: ".cache/poetry", title: "Poetry önbelleği", auto: true, selected: true, contentsOnly: true),
         .init(path: ".cache/eslint", title: "ESLint önbelleği", auto: true, selected: true, contentsOnly: true),
@@ -331,7 +331,7 @@ enum CleanupScanner {
         "extensions_crx_cache", "Crashpad/completed",
     ]
 
-    /// Mole'daki gibi: yalnızca profil içindeki önbellek klasörlerinin içi; geçmiş, çerez, şifre vb. asla.
+    /// Yalnızca profil içindeki önbellek klasörlerinin içi; geçmiş, çerez, şifre vb. asla.
     private static func browserCaches(_ ctx: CleanupContext) -> [CleanupItem] {
         let base = ctx.home.appendingPathComponent("Library/Application Support")
         var items: [CleanupItem] = []

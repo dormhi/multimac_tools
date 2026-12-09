@@ -2,7 +2,7 @@ import AppKit
 
 /// Otomatik RAM rahatlatma.
 ///
-/// Mole gibi swap/purge ile oynamaz (Mole bunu "sistem çökmesi riski" diye kaldırmış; `purge` ayrıca
+/// Swap/purge ile oynamaz (sanal belleğe doğrudan müdahale sistemi çökertebilir; `purge` ayrıca
 /// root ister ve yalnızca dosya önbelleğini boşaltır, macOS bunu zaten kendisi yapar). Bunun yerine
 /// gerçekten RAM açan tek güvenli şeyi yapar: bellek baskısı belirli bir süre yüksek kalırsa,
 /// kullanıcının seçtiği ve uzun süredir arka planda duran uygulamaları *düzgünce* kapatır

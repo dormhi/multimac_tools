@@ -5,6 +5,7 @@ import SwiftUI
 enum AboutPanel {
     static let repoURL = URL(string: "https://github.com/dormhi/tidymac")!
     static let releasesURL = URL(string: "https://github.com/dormhi/tidymac/releases")!
+    static let siteURL = URL(string: "https://dormhi.com")!
 
     static var version: String {
         let info = Bundle.main.infoDictionary
@@ -22,7 +23,7 @@ enum AboutPanel {
         NSApp.orderFrontStandardAboutPanel(options: [
             .applicationName: "Tidymac",
             .credits: credits,
-            NSApplication.AboutPanelOptionKey(rawValue: "Copyright"): "© 2026 Davut can cüci · " + L("MIT lisansı", "MIT License", "Лицензия MIT"),
+            NSApplication.AboutPanelOptionKey(rawValue: "Copyright"): "",
         ])
     }
 
@@ -43,12 +44,9 @@ enum AboutPanel {
             "Quick clean from the menu bar, cache automation, Smart Cleanup that learns what you leave behind, a storage map and an honest memory manager. Everything stays on this Mac.\n",
             "Быстрая очистка из строки меню, автоматизация кэшей, Умная очистка, которая учится на ваших решениях, карта хранилища и честный менеджер памяти. Всё остаётся на этом Mac.\n"),
             attributes: muted))
-        out.append(NSAttributedString(string: "github.com/dormhi/tidymac\n",
-                                      attributes: body.merging([.link: repoURL]) { $1 }))
-        out.append(NSAttributedString(string: L(
-            "Eski adıyla MultiMac · İlham: Mole (tw93)",
-            "Formerly MultiMac · Inspired by Mole (tw93)",
-            "Ранее MultiMac · Вдохновлено Mole (tw93)"), attributes: muted))
+        out.append(NSAttributedString(string: "github.com/dormhi/tidymac", attributes: body.merging([.link: repoURL]) { $1 }))
+        out.append(NSAttributedString(string: "  ·  ", attributes: muted))
+        out.append(NSAttributedString(string: "dormhi.com", attributes: body.merging([.link: siteURL]) { $1 }))
         return out
     }
 }
@@ -71,6 +69,8 @@ struct AboutSection: View {
                 Link(L("GitHub sayfası", "GitHub page", "Страница на GitHub"), destination: AboutPanel.repoURL)
                 Text("·").foregroundStyle(.tertiary)
                 Link(L("Sürümler ve indirme", "Releases and downloads", "Версии и загрузки"), destination: AboutPanel.releasesURL)
+                Text("·").foregroundStyle(.tertiary)
+                Link("dormhi.com", destination: AboutPanel.siteURL)
                 Spacer()
             }
             .font(.callout)

@@ -243,8 +243,7 @@ a week or two of history before *grew fast then stopped* and *refills quickly* h
 ## RAM: why there is no "RAM cleaner"
 
 Commands like `purge` only drop the file cache that macOS frees on its own the moment an app needs memory; they need
-root and make the system slower for a while. [Mole](https://github.com/tw93/Mole) removed its swap / memory tweaks for
-the same reason ("direct virtual memory operations pose system crash risk").
+root and make the system slower for a while, and tweaking virtual memory directly risks crashing the system.
 
 The only safe way to actually free memory is to close apps you are not using. Tidymac makes that easy and, optionally,
 automatic:
