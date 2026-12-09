@@ -25,6 +25,9 @@ final class StorageStore: ObservableObject {
     @Published private(set) var version = 0
     @Published var lastError: String?
     @Published private(set) var scannedAt: Date?
+    @Published private(set) var adminScanning = false
+    /// Son taramada yönetici taraması yapıldı mı (banner bir daha önerilmesin).
+    @Published private(set) var adminDone = false
 
     private var token: CancelToken?
 
@@ -61,6 +64,7 @@ final class StorageStore: ObservableObject {
         selection = nil
         focus = nil
         root = nil
+        adminDone = false
         let isDisk = scope == .disk
 
         Task.detached(priority: .userInitiated) {
@@ -71,7 +75,14 @@ final class StorageStore: ObservableObject {
                 }
             }
             if let result, isDisk {
-                // Taranan toplam ile birimin dolu alanı arasındaki fark: sistem birimi, snapshot'lar, swap vs.
+                // macOS'un mühürlü sistem birimi ayrı bir birim: onu da tarayıp haritaya ekle.
+                if let system = SystemVolume.scan(token: token) {
+                    system.parent = result
+                    result.children.append(system)
+                    result.size += system.size
+                    result.fileCount += system.fileCount
+                }
+                // Taranan toplam ile kapsayıcının dolu alanı arasındaki fark: snapshot'lar, swap, okunamayan alanlar vs.
                 let used = DiskReader.read().used
                 let hidden = used - result.size
                 if hidden > 500_000_000 {
@@ -88,6 +99,41 @@ final class StorageStore: ObservableObject {
                 self.focus = result
                 self.scannedAt = Date()
                 self.version += 1
+            }
+        }
+    }
+
+    /// Yalnızca root'un okuyabildiği klasörleri yönetici parolasıyla tarar ve haritadaki boşlukları doldurur.
+    func adminScan() {
+        guard let root, !adminScanning, !root.deniedPaths.isEmpty else { return }
+        adminScanning = true
+        let paths = root.deniedPaths
+        Task {
+            let outcome = await AdminScan.run(paths: paths)
+            adminScanning = false
+            guard self.root === root else { return }
+            switch outcome {
+            case .done(let results):
+                let pseudo = root.children.first { $0.kind == .unscanned }
+                let added = AdminScan.graft(results, into: root)
+                if let pseudo {
+                    // Yeni ölçülen bayt "gizli veriler" tahmininden düşülür; toplam değişmez.
+                    let take = min(pseudo.size, max(0, added))
+                    pseudo.size -= take
+                    root.size -= take
+                    if pseudo.size < 100_000_000 {
+                        root.size -= pseudo.size
+                        root.children.removeAll { $0 === pseudo }
+                    }
+                    root.children.sort { $0.size > $1.size }
+                }
+                root.deniedPaths = []
+                adminDone = true
+                version += 1
+            case .cancelled:
+                break
+            case .failed(let message):
+                lastError = L("Yönetici taraması başarısız: \(message)", "Administrator scan failed: \(message)", "Сканирование от имени администратора не удалось: \(message)")
             }
         }
     }
