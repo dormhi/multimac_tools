@@ -280,7 +280,7 @@ enum CleanupScanner {
 
     private static func appCaches(_ ctx: CleanupContext) -> [CleanupItem] {
         let base = ctx.home.appendingPathComponent("Library/Caches")
-        let ownID = Bundle.main.bundleIdentifier ?? "local.multimac"
+        let ownID = Bundle.main.bundleIdentifier ?? "local.tidymac"
         var items: [CleanupItem] = []
         for dir in children(base) where isDirectory(dir) {
             let name = dir.lastPathComponent

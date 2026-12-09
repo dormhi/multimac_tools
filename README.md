@@ -1,10 +1,10 @@
 <p align="right"><b>English</b> · <a href="README.tr.md">Türkçe</a></p>
 
 <p align="center">
-  <img src="docs/images/icon.png" width="128" height="128" alt="MultiMac icon">
+  <img src="docs/images/icon.png" width="128" height="128" alt="Tidymac icon">
 </p>
 
-<h1 align="center">MultiMac</h1>
+<h1 align="center">Tidymac</h1>
 
 <p align="center">
   <b>A native, lightweight maintenance app for small Macs.</b><br>
@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/overview.png" width="820" alt="MultiMac Overview: health summary, RAM / swap / disk gauges, where the disk is going and cleanable space">
+  <img src="docs/images/overview.png" width="820" alt="Tidymac Overview: health summary, RAM / swap / disk gauges, where the disk is going and cleanable space">
 </p>
 
 > [!NOTE]
@@ -61,7 +61,7 @@ On an 8 GB RAM / 256 GB SSD Mac, swap is almost always full and the disk keeps f
 `node_modules`, `.next`, `.venv`, npm / pip / Homebrew caches, browser caches… macOS's own storage screen lumps most of
 it into *System Data*, and most "cleaner" apps are heavy, Electron-based or promise a fake "RAM boost".
 
-MultiMac is the opposite: a small native app that shows exactly where space and memory go, cleans **caches, never
+Tidymac is the opposite: a small native app that shows exactly where space and memory go, cleans **caches, never
 system files**, and stays out of the way in the menu bar.
 
 ## Features
@@ -86,7 +86,7 @@ system files**, and stays out of the way in the menu bar.
 ### Menu bar
 
 <p align="center">
-  <img src="docs/images/menubar.png" width="380" alt="MultiMac menu bar panel: RAM, swap and disk rings, Quick Clean button, memory advice and the top memory-hungry apps">
+  <img src="docs/images/menubar.png" width="380" alt="Tidymac menu bar panel: RAM, swap and disk rings, Quick Clean button, memory advice and the top memory-hungry apps">
 </p>
 
 The menu bar icon turns into a warning when memory pressure is high. The panel shows RAM / swap / disk (each tile opens
@@ -245,7 +245,7 @@ Commands like `purge` only drop the file cache that macOS frees on its own the m
 root and make the system slower for a while. [Mole](https://github.com/tw93/Mole) removed its swap / memory tweaks for
 the same reason ("direct virtual memory operations pose system crash risk").
 
-The only safe way to actually free memory is to close apps you are not using. MultiMac makes that easy and, optionally,
+The only safe way to actually free memory is to close apps you are not using. Tidymac makes that easy and, optionally,
 automatic:
 
 - **See it:** pressure, swap, a 30-minute chart, and apps grouped with all their helper processes.
@@ -266,7 +266,7 @@ smaller footprint. The swap insight card points to the best candidate (the bigge
 
 ## Safety model
 
-MultiMac errs on the side of not deleting:
+Tidymac errs on the side of not deleting:
 
 1. **Allow-listed targets.** Automation only deletes known cache locations, and deletes their *contents*, not the
    folders apps expect to exist.
@@ -285,8 +285,8 @@ MultiMac errs on the side of not deleting:
 
 ### Download (easiest)
 
-1. Download `MultiMac-<version>.dmg` from the [latest release](https://github.com/dormhi/multimac_tools/releases/latest).
-2. Open it and drag **MultiMac** onto **Applications**.
+1. Download `Tidymac-<version>.dmg` from the [latest release](https://github.com/dormhi/tidymac/releases/latest).
+2. Open it and drag **Tidymac** onto **Applications**.
 3. The first launch is blocked because the app is not notarised. Open *System Settings › Privacy & Security*, scroll
    down and click **Open Anyway** (see [Gatekeeper](#opening-an-unsigned-app-gatekeeper) below).
 
@@ -300,32 +300,32 @@ Requires macOS 15 Sequoia or later on Apple silicon.
 ### Build and install
 
 ```bash
-git clone https://github.com/dormhi/multimac_tools.git
-cd multimac_tools
+git clone https://github.com/dormhi/tidymac.git
+cd tidymac
 ./scripts/build.sh --install
 ```
 
-This compiles the app, copies it to `/Applications/MultiMac.app` and launches it. The main window opens and the icon
+This compiles the app, copies it to `/Applications/Tidymac.app` and launches it. The main window opens and the icon
 appears in the menu bar; keep it in the Dock with *right-click › Options › Keep in Dock*.
 
-<p align="center"><img src="docs/images/dock-icon.jpg" width="110" alt="MultiMac icon in the Dock"></p>
+<p align="center"><img src="docs/images/dock-icon.jpg" width="110" alt="Tidymac icon in the Dock"></p>
 
 ## Opening an unsigned app (Gatekeeper)
 
-MultiMac is ad-hoc signed and not notarised. When you build it yourself it opens normally. If you install it from the
-release DMG, or copy a built `MultiMac.app` from another Mac, and macOS says it *can't be opened*:
+Tidymac is ad-hoc signed and not notarised. When you build it yourself it opens normally. If you install it from the
+release DMG, or copy a built `Tidymac.app` from another Mac, and macOS says it *can't be opened*:
 
 1. *System Settings › Privacy & Security* → scroll down → **Open Anyway**, or
 2. remove the quarantine flag:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/MultiMac.app
+xattr -dr com.apple.quarantine /Applications/Tidymac.app
 ```
 
 ## Permissions
 
 - **Full Disk Access** (recommended) lets the storage map read the whole disk:
-  *System Settings › Privacy & Security › Full Disk Access* → add `/Applications/MultiMac.app`, then relaunch.
+  *System Settings › Privacy & Security › Full Disk Access* → add `/Applications/Tidymac.app`, then relaunch.
 - **Notifications** for automatic cleanup, memory alerts and RAM relief.
 - macOS may ask once for access to Desktop, Documents, Downloads or other apps' data during a scan.
 
@@ -382,11 +382,11 @@ window's minimum-size computation is cut off so live updates don't re-layout the
 ## Building from source
 
 ```bash
-./scripts/build.sh            # → build/app.noindex/MultiMac.app
+./scripts/build.sh            # → build/app.noindex/Tidymac.app
 ./scripts/build.sh --install  # also copy to /Applications and launch
-./scripts/make-dmg.sh         # installer image: build/MultiMac-<version>.dmg
+./scripts/make-dmg.sh         # installer image: build/Tidymac-<version>.dmg
 DEBUG=1 ./scripts/build.sh    # faster, unoptimised build
-SIGN_IDENTITY="MultiMac Local" ./scripts/build.sh --install   # keep permissions between builds
+SIGN_IDENTITY="Tidymac Local" ./scripts/build.sh --install   # keep permissions between builds
 ./scripts/make-icon.sh        # regenerate the icon (drawn in code)
 ```
 
@@ -408,22 +408,22 @@ sudo rm /Library/Developer/CommandLineTools/usr/include/swift/module.modulemap
 ```bash
 # Print memory, disk, processes, cleanup scan, presets, automation preview, dev servers and a storage scan.
 # Deletes nothing.
-/Applications/MultiMac.app/Contents/MacOS/MultiMac --selftest ~/Projects
+/Applications/Tidymac.app/Contents/MacOS/Tidymac --selftest ~/Projects
 
 # Print only the Smart Cleanup analysis: candidates, scores, sections and reasons. Deletes nothing.
-/Applications/MultiMac.app/Contents/MacOS/MultiMac --selftest --smart
+/Applications/Tidymac.app/Contents/MacOS/Tidymac --selftest --smart
 
 # Render every tab and the menu bar panel to PNG (used for the screenshots in this README).
-/Applications/MultiMac.app/Contents/MacOS/MultiMac --snapshot /tmp/multimac-shots
+/Applications/Tidymac.app/Contents/MacOS/Tidymac --snapshot /tmp/tidymac-shots
 
 # Open the main window on a given tab (overview, cleanup, storage, memory, automation, smart, settings), e.g. for profiling with `sample`.
-/Applications/MultiMac.app/Contents/MacOS/MultiMac --tab memory
+/Applications/Tidymac.app/Contents/MacOS/Tidymac --tab memory
 ```
 
 ## Project structure
 
 ```
-Sources/MultiMac/
+Sources/Tidymac/
 ├── App/        Entry point, AppState & navigation, --selftest / --snapshot
 ├── Core/       Memory, disk & process readers, dev server finder, alerts, RAM relief, overview data
 ├── Cleanup/    Models & automation rules, scanner, large-file finder, deletion engine & store
@@ -438,7 +438,7 @@ docs/images/    README images (English, light theme; tr/ holds the Turkish, dark
 ## Credits
 
 - The automation's cache target lists, age limits and *caches, not system files* approach were informed by
-  [Mole](https://github.com/tw93/Mole) by tw93 (MIT). No code was copied; MultiMac is an independent Swift implementation.
+  [Mole](https://github.com/tw93/Mole) by tw93 (MIT). No code was copied; Tidymac is an independent Swift implementation.
 - Treemap layout: *Squarified Treemaps* — Bruls, Huijsing & van Wijk.
 
 ## License

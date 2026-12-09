@@ -35,7 +35,7 @@ final class MemoryAlerts {
             let onWarning = d.bool(forKey: Prefs.alertPressureOnWarning)
             if m.pressure == .critical || (onWarning && m.pressure == .warning) {
                 fire("pressure", title: L("Bellek baskısı \(m.pressure.title.lowercased())", "Memory pressure is \(m.pressure.title.lowercased())", "Нагрузка на память: \(m.pressure.title.lowercased())"),
-                     body: L("\(Fmt.memory(m.used)) / \(Fmt.memory(m.total)) kullanımda. MultiMac menüsünden ağır uygulamaları kapatabilirsin.", "\(Fmt.memory(m.used)) / \(Fmt.memory(m.total)) in use. You can quit heavy apps from the MultiMac menu.", "Используется \(Fmt.memory(m.used)) / \(Fmt.memory(m.total)). Тяжёлые приложения можно закрыть из меню MultiMac."))
+                     body: L("\(Fmt.memory(m.used)) / \(Fmt.memory(m.total)) kullanımda. Tidymac menüsünden ağır uygulamaları kapatabilirsin.", "\(Fmt.memory(m.used)) / \(Fmt.memory(m.total)) in use. You can quit heavy apps from the Tidymac menu.", "Используется \(Fmt.memory(m.used)) / \(Fmt.memory(m.total)). Тяжёлые приложения можно закрыть из меню Tidymac."))
             }
         }
 

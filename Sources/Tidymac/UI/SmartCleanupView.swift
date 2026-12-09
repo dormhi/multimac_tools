@@ -49,6 +49,7 @@ struct SmartCleanupView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
             }
+            .scrollAware()
         }
         .overlay {
             if let p = smart.progressCard { CleaningOverlay(progress: p) }

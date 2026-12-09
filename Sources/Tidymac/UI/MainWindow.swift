@@ -205,7 +205,7 @@ private struct SidebarView: View {
                 .resizable()
                 .frame(width: 32, height: 32)
             VStack(alignment: .leading, spacing: 0) {
-                Text("MultiMac").font(.headline)
+                Text("Tidymac").font(.headline)
                 Text(L("Mac bakım merkezi", "Mac care center", "Центр ухода за Mac")).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()

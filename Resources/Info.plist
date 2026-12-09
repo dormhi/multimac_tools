@@ -5,15 +5,15 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>tr</string>
 	<key>CFBundleDisplayName</key>
-	<string>MultiMac</string>
+	<string>Tidymac</string>
 	<key>CFBundleExecutable</key>
-	<string>MultiMac</string>
+	<string>Tidymac</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>local.multimac.app</string>
+	<string>local.tidymac.app</string>
 	<key>CFBundleName</key>
-	<string>MultiMac</string>
+	<string>Tidymac</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

@@ -3,7 +3,7 @@ import SwiftUI
 
 import AppKit
 
-/// `MultiMac --snapshot <klasör>` : ana pencerenin her sekmesini PNG olarak kaydeder (görsel kontrol için).
+/// `Tidymac --snapshot <klasör>` : ana pencerenin her sekmesini PNG olarak kaydeder (görsel kontrol için).
 enum Snapshot {
     static var directory: String? {
         let args = CommandLine.arguments
@@ -61,7 +61,7 @@ enum Snapshot {
     }
 }
 
-/// `MultiMac --selftest [klasör]` : hiçbir şey silmeden ölçümleri ve taramaları konsola yazar.
+/// `Tidymac --selftest [klasör]` : hiçbir şey silmeden ölçümleri ve taramaları konsola yazar.
 enum SelfTest {
     static var isRequested: Bool { CommandLine.arguments.contains("--selftest") }
 

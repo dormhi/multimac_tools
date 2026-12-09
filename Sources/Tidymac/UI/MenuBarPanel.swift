@@ -61,7 +61,7 @@ struct MenuBarPanel: View {
     private var header: some View {
         HStack {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 26, height: 26)
-            Text("MultiMac").font(.headline)
+            Text("Tidymac").font(.headline)
             Spacer()
             Button { open(.settings) } label: { Image(systemName: "gearshape") }
                 .buttonStyle(.borderless)
@@ -160,7 +160,7 @@ struct MenuBarPanel: View {
             Button { open(.storage) } label: { Label(L("Depolama", "Storage", "Хранилище"), systemImage: "square.grid.3x3.square") }
             Spacer()
             Button { NSApp.terminate(nil) } label: { Label(L("Çık", "Quit", "Выйти"), systemImage: "power") }
-                .help(L("MultiMac'ten çık", "Quit MultiMac", "Выйти из MultiMac"))
+                .help(L("Tidymac'ten çık", "Quit Tidymac", "Выйти из Tidymac"))
         }
         .buttonStyle(.borderless)
         .font(.caption)

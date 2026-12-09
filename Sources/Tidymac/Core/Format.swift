@@ -132,6 +132,7 @@ enum Prefs {
     }
 
     static func register() {
+        LegacyMigration.run()
         AutoSettings.register()
         MemoryRelief.registerDefaults()
         SmartAuto.register()
@@ -350,4 +351,31 @@ enum Glossary {
         "npx paketleri": "Пакеты npx",
         "Gradle sürümleri": "Версии Gradle",
     ]
+}
+
+/// Uygulamanın eski adı MultiMac'ti (local.multimac.app). İlk açılışta ayarlar ve Akıllı Temizlik'in
+/// öğrendikleri yeni ada bir kez taşınır; eski dosyalar silinmez.
+enum LegacyMigration {
+    static let oldBundleID = "local.multimac.app"
+    private static let doneKey = "migratedFromMultiMac"
+
+    static func run() {
+        let d = UserDefaults.standard
+        guard !d.bool(forKey: doneKey), Bundle.main.bundleIdentifier != oldBundleID else { return }
+        if let old = UserDefaults(suiteName: oldBundleID)?.persistentDomain(forName: oldBundleID) {
+            for (key, value) in old where d.object(forKey: key) == nil && !key.hasPrefix("NS") {
+                d.set(value, forKey: key)
+            }
+        }
+        let fm = FileManager.default
+        if let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first,
+           let newID = Bundle.main.bundleIdentifier {
+            let oldDir = support.appendingPathComponent(oldBundleID)
+            let newDir = support.appendingPathComponent(newID)
+            if fm.fileExists(atPath: oldDir.path), !fm.fileExists(atPath: newDir.path) {
+                try? fm.copyItem(at: oldDir, to: newDir)
+            }
+        }
+        d.set(true, forKey: doneKey)
+    }
 }

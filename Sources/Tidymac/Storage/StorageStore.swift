@@ -248,9 +248,9 @@ enum FullDiskAccess {
 
     /// Anahtar açık görünüp izin işlemiyorsa: macOS izni eski bir kopyaya bağlı tutuyordur (her derlemede imza değişir).
     static var staleHint: String {
-        L("Listede MultiMac zaten açıksa: onu seçip − ile kaldır, + ile /Applications/MultiMac.app'i yeniden ekle ve MultiMac'i yeniden başlat.",
-          "If MultiMac is already switched on in the list: select it, remove it with −, add /Applications/MultiMac.app again with +, then relaunch MultiMac.",
-          "Если MultiMac в списке уже включён: выделите его, удалите кнопкой −, снова добавьте /Applications/MultiMac.app кнопкой + и перезапустите MultiMac.")
+        L("Listede Tidymac zaten açıksa: onu seçip − ile kaldır, + ile /Applications/Tidymac.app'i yeniden ekle ve Tidymac'i yeniden başlat.",
+          "If Tidymac is already switched on in the list: select it, remove it with −, add /Applications/Tidymac.app again with +, then relaunch Tidymac.",
+          "Если Tidymac в списке уже включён: выделите его, удалите кнопкой −, снова добавьте /Applications/Tidymac.app кнопкой + и перезапустите Tidymac.")
     }
 
     /// Uygulamayı kapatıp yeniden açar: macOS bazı izinleri ancak yeni açılışta uygular.

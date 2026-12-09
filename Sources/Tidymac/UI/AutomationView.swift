@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// Otomasyon: MultiMac'in senin yerine yapabileceği iki iş. Her biri tek bir kart; kural soru-cevap biçiminde.
+/// Otomasyon: Tidymac'in senin yerine yapabileceği iki iş. Her biri tek bir kart; kural soru-cevap biçiminde.
 struct AutomationView: View {
     @EnvironmentObject private var cleanup: CleanupStore
     @EnvironmentObject private var relief: MemoryRelief
@@ -43,7 +43,7 @@ struct AutomationView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PageHeader(title: L("Otomasyon", "Automation", "Автоматизация"), subtitle: L("MultiMac'in senin yerine yapabileceği işler", "Jobs MultiMac can do for you", "Задачи, которые MultiMac может выполнять за вас"),
+            PageHeader(title: L("Otomasyon", "Automation", "Автоматизация"), subtitle: L("Tidymac'in senin yerine yapabileceği işler", "Jobs Tidymac can do for you", "Задачи, которые Tidymac может выполнять за вас"),
                        symbol: "wand.and.stars", color: .purple) {
                 HStack(spacing: 6) {
                     Badge(text: storageOn ? L("Önbellek: açık", "Caches: on", "Кэши: вкл.") : L("Önbellek: kapalı", "Caches: off", "Кэши: выкл."), color: storageOn ? .green : .secondary)
@@ -65,6 +65,7 @@ struct AutomationView: View {
                 }
                 .padding(24)
             }
+            .scrollAware()
         }
         .overlay {
             if let p = smart.progressCard { CleaningOverlay(progress: p) }

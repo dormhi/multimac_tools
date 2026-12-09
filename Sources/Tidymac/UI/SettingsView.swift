@@ -57,7 +57,7 @@ struct SettingsView: View {
                 Picker(L("Dil", "Language", "Язык"), selection: $language) {
                     ForEach(AppLanguage.allCases) { l in Text(l.title).tag(l.rawValue) }
                 }
-                Text(L("Sistem seçiliyken macOS dili Türkçe veya Rusçaysa o dil, değilse İngilizce kullanılır.", "With System selected, MultiMac uses Turkish or Russian if macOS is in that language, and English otherwise.", "При выборе «Язык системы» MultiMac использует турецкий или русский, если на этом языке macOS, иначе английский."))
+                Text(L("Sistem seçiliyken macOS dili Türkçe veya Rusçaysa o dil, değilse İngilizce kullanılır.", "With System selected, Tidymac uses Turkish or Russian if macOS is in that language, and English otherwise.", "При выборе «Язык системы» Tidymac использует турецкий или русский, если на этом языке macOS, иначе английский."))
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -185,7 +185,7 @@ struct SettingsView: View {
                         }
                     }
                 }
-                Text(L("Depolama haritasının tüm diski okuyabilmesi için gerekir. Sistem Ayarları › Gizlilik ve Güvenlik › Tam Disk Erişimi listesine MultiMac'i ekle, sonra uygulamayı yeniden başlat.", "Needed for the storage map to read the whole disk. Add MultiMac to System Settings › Privacy & Security › Full Disk Access, then restart the app.", "Нужен, чтобы карта хранилища могла прочитать весь диск. Добавьте MultiMac в Системные настройки › Конфиденциальность и безопасность › Полный доступ к диску, затем перезапустите приложение."))
+                Text(L("Depolama haritasının tüm diski okuyabilmesi için gerekir. Sistem Ayarları › Gizlilik ve Güvenlik › Tam Disk Erişimi listesine Tidymac'i ekle, sonra uygulamayı yeniden başlat.", "Needed for the storage map to read the whole disk. Add Tidymac to System Settings › Privacy & Security › Full Disk Access, then restart the app.", "Нужен, чтобы карта хранилища могла прочитать весь диск. Добавьте Tidymac в Системные настройки › Конфиденциальность и безопасность › Полный доступ к диску, затем перезапустите приложение."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if !hasFDA {

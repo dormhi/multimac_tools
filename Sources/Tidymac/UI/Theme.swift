@@ -102,6 +102,7 @@ extension View {
 struct HoverHighlight: ViewModifier {
     var cornerRadius: CGFloat
     @State private var hovering = false
+    @Environment(\.isScrolling) private var isScrolling
 
     func body(content: Content) -> some View {
         content
@@ -111,10 +112,40 @@ struct HoverHighlight: ViewModifier {
             )
             .contentShape(Rectangle())
             .onHover { inside in
+                // Kaydırırken imlecin altından geçen her satır vurgulanıp imleç değiştirilmesin.
+                if isScrolling { if hovering { hovering = false }; return }
                 hovering = inside
                 if inside { NSCursor.pointingHand.set() } else { NSCursor.arrow.set() }
             }
+            .onChange(of: isScrolling) { _, scrolling in if scrolling && hovering { hovering = false } }
     }
+}
+
+private struct IsScrollingKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// Sayfa kaydırılıyor mu: üzerine gelme efektleri bu sırada durur.
+    var isScrolling: Bool {
+        get { self[IsScrollingKey.self] }
+        set { self[IsScrollingKey.self] = newValue }
+    }
+}
+
+/// Kaydırma başlayınca/bitince içerideki görünümlere haber verir (yalnızca iki kez, kare başına değil).
+struct ScrollAware: ViewModifier {
+    @State private var scrolling = false
+    func body(content: Content) -> some View {
+        content
+            .onScrollPhaseChange { _, phase in
+                let now = phase != .idle
+                if now != scrolling { scrolling = now }
+            }
+            .environment(\.isScrolling, scrolling)
+    }
+}
+
+extension View {
+    func scrollAware() -> some View { modifier(ScrollAware()) }
 }
 
 /// Ortak yüzey renkleri: cam görünüm. Pencere zemini renkli "aurora" görseli,
