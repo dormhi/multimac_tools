@@ -20,6 +20,7 @@ enum Snapshot {
         Task { await state.servers.refresh() }
         Task { await state.smart.analyze() }
         try? await Task.sleep(nanoseconds: 45_000_000_000)  // taramalar bitsin
+        if ProcessInfo.processInfo.environment["TIDY_DEMO"] != nil { state.smart.keepOnlyDemo(roots: Prefs.roots) }
         if let root = state.storage.root {
             state.storage.selection = root.children.first { $0.kind == .directory }
         }

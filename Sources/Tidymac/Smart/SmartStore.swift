@@ -539,6 +539,19 @@ final class SmartStore: ObservableObject {
         return result
     }
 
+    /// Ekran görüntüsü kipi: yalnızca örnek proje klasöründeki ve kişisel olmayan öneriler kalır
+    /// (README görsellerinde kullanıcının dosya ve proje adları görünmesin).
+    func keepOnlyDemo(roots: [String]) {
+        let home = NSHomeDirectory()
+        items.removeAll { item in
+            if item.keepReason == .personal { return true }
+            let underDemo = item.urls.contains { u in roots.contains { u.path.hasPrefix($0 + "/") } }
+            let inHome = item.urls.contains { $0.path.hasPrefix(home + "/") }
+            return !underDemo && (inHome || [.projectLeftover, .largeFile, .download].contains(item.kind))
+        }
+        selected = selected.intersection(Set(items.map(\.id)))
+    }
+
     // MARK: Akıllı otomasyon
 
     /// Otomasyonun modele bırakıldığı kip: yalnızca iki modelin de emin olduğu, yeniden oluşturulabilen öğeler.

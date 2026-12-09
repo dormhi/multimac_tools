@@ -5,6 +5,7 @@
 </p>
 
 <h1 align="center">Tidymac</h1>
+<p align="center"><i>Formerly MultiMac.</i></p>
 
 <p align="center">
   <b>A native, lightweight maintenance app for small Macs.</b><br>
@@ -79,7 +80,7 @@ system files**, and stays out of the way in the menu bar.
 | 🛡️ **Never touch list** | Right-click any item or whole project to exclude it forever. Respected by every scan, preset, the automation and the deletion engine itself. |
 | 🌓 **Glass look: Light, Dark or System** | Frosted glass cards and a translucent sidebar over a soft purple, pink and teal background, with gradient buttons for the main actions. The background is drawn once and only scaled afterwards. Pick the theme in *Settings › Appearance and language*. The sidebar collapses into a slim framed icon rail instead of disappearing. |
 | 🌐 **Turkish, English and Russian** | Follows your Mac's language (Turkish or Russian if macOS uses it, English otherwise) and can be switched in Settings at any time, no restart needed. |
-| 🪶 **Tiny footprint** | Native SwiftUI, ~55 MB RAM, < 1 % CPU when idle. No root, no helper, no background daemon. Builds without Xcode. |
+| 🪶 **Tiny footprint, smooth scrolling** | Native SwiftUI, ~55 MB RAM, < 1 % CPU when idle. Pages scroll at the display's full refresh rate: no live blur behind cards, heavy scans run one at a time at background priority, hover effects pause while scrolling. No root, no helper, no background daemon. Builds without Xcode. |
 
 ## Screenshots
 
@@ -418,7 +419,13 @@ sudo rm /Library/Developer/CommandLineTools/usr/include/swift/module.modulemap
 
 # Open the main window on a given tab (overview, cleanup, storage, memory, automation, smart, settings), e.g. for profiling with `sample`.
 /Applications/Tidymac.app/Contents/MacOS/Tidymac --tab memory
+
+# Scroll a page by itself for a few seconds and report frame timing (frames, fps, late frames, worst frame).
+/Applications/Tidymac.app/Contents/MacOS/Tidymac --scrolltest overview
 ```
+
+The README screenshots are taken with `TIDY_DEMO=1` and `-projectRoots '("~/Developer")'` pointing at a folder of
+sample projects, so no real project or file names show up.
 
 ## Project structure
 

@@ -5,6 +5,7 @@
 </p>
 
 <h1 align="center">Tidymac</h1>
+<p align="center"><i>Eski adıyla MultiMac.</i></p>
 
 <p align="center">
   <b>Küçük Mac'ler için yerel ve hafif bir bakım uygulaması.</b><br>
@@ -80,7 +81,7 @@ Tidymac bunun tersi: alanın ve belleğin tam olarak nereye gittiğini gösteren
 | 🛡️ **Asla dokunma listesi** | Bir öğeye veya projenin tamamına sağ tıklayıp kalıcı olarak hariç tut. Her tarama, kip, otomasyon ve silme motorunun kendisi buna uyar. |
 | 🌓 **Cam görünüm: Açık, Koyu veya Sistem** | Yumuşak mor, pembe ve turkuaz bir zemin üstünde buzlu cam kartlar ve yarı saydam kenar çubuğu; ana eylemler için degrade butonlar. Zemin bir kez çizilir, sonra yalnızca ölçeklenir. Tema *Ayarlar › Görünüm ve dil* bölümünden seçilir. Kenar çubuğu kaybolmak yerine çerçeveli ince bir simge rayına daralır. |
 | 🌐 **Türkçe, İngilizce ve Rusça** | Mac'in diline uyar (macOS Türkçe veya Rusçaysa o dil, değilse İngilizce); Ayarlar'dan istediğin an değiştirilebilir, yeniden başlatma gerekmez. |
-| 🪶 **Hafif** | Yerel SwiftUI, ~55 MB RAM, boştayken < %1 CPU. Root yok, yardımcı yok, arka plan servisi yok. Xcode olmadan derlenir. |
+| 🪶 **Hafif ve akıcı** | Yerel SwiftUI, ~55 MB RAM, boştayken < %1 CPU. Sayfalar ekranın tam yenileme hızında kayar: kartların arkasında canlı bulanıklık yok, ağır taramalar sırayla ve düşük öncelikte çalışır, kaydırırken üzerine gelme efektleri durur. Root yok, yardımcı yok, arka plan servisi yok. Xcode olmadan derlenir. |
 
 ## Ekran görüntüleri
 
@@ -423,7 +424,13 @@ sudo rm /Library/Developer/CommandLineTools/usr/include/swift/module.modulemap
 
 # Ana pencereyi belirli bir sekmede açar (overview, cleanup, storage, memory, automation, smart, settings); `sample` ile ölçüm için.
 /Applications/Tidymac.app/Contents/MacOS/Tidymac --tab memory
+
+# Bir sayfayı birkaç saniye kendisi kaydırır ve kare sürelerini yazar (kare, fps, geciken kare, en kötü kare).
+/Applications/Tidymac.app/Contents/MacOS/Tidymac --scrolltest overview
 ```
+
+README ekran görüntüleri `TIDY_DEMO=1` ve örnek projelerle dolu bir klasörü gösteren `-projectRoots '("~/Developer")'`
+ile alınır; gerçek proje ve dosya adları görünmez.
 
 ## Proje yapısı
 
