@@ -70,14 +70,14 @@ system files**, and stays out of the way in the menu bar.
 | --- | --- |
 | ⚡ **Menu bar quick clean** | One click scans and deletes everything the automation rules allow. Live RAM / swap / disk tiles and the top memory-hungry apps with a quit button. Icon-only by default so it never hides behind the notch. |
 | 📊 **Overview** | Health summary with reasons, big RAM / swap / disk gauges, *where is the disk going?* (Library, Applications, Projects, dev tools, Downloads…), cleanable space per category and preset, memory breakdown, biggest projects and running dev servers. **Every percentage is clickable** and opens the right screen, filtered. |
-| 🧹 **Detailed cleanup** | App caches, developer caches, project build leftovers, Xcode, logs, downloads, large & old files, Trash. *Safe / Balanced / Aggressive* presets, per-project view, search, size & age filters, sorting, expand an item to pick sub-folders, delete permanently or move to Trash. |
-| 🗺️ **Storage map** | SpaceSniffer-style nested treemap of the whole disk, your home or any folder. Color-coded safety (system / caution / safe / yours) and a strong warning before deleting anything protected. Explains *System Data*. |
+| 🧹 **Detailed cleanup** | App caches, developer caches, project build leftovers, Xcode, logs, downloads, large & old files, Trash. *Safe / Balanced / Aggressive* presets, per-project view, search, size & age filters, sorting, expand an item to pick sub-folders, delete permanently or move to Trash. A centered **Cleaning…** card shows item-by-item progress and freed space, then the rescan. |
+| 🗺️ **Storage map** | SpaceSniffer-style nested treemap of the whole disk, your home or any folder. Color-coded safety (system / caution / safe / yours) and a strong warning before deleting anything protected. The sealed **macOS system volume** (`/System`, `/usr`…) shows up as its own read-only block, and folders only root can read (`/private/var/db`…) can be measured with **Scan as Administrator** (one macOS password prompt, read-only). |
 | 🧠 **Memory manager** | Apps grouped with their helper processes, 30-minute RAM & swap chart, protected apps, alerts for swap %, critical pressure and apps above a limit. A plain-language **swap insight** tells you whether swap is actually hurting and which long-running app to **restart** to get memory back. Every action button is labeled: *Restart*, *Quit*, *Force Quit*. Memory is shown in 1024-based units like Activity Monitor, so 8 GB of RAM reads *8 GB*. |
 | 🛰️ **Dev server finder** | Every process listening on a TCP port with project folder, port (opens `localhost`), uptime and memory — find the `npm run dev` you forgot three days ago. |
-| 🤖 **Automation** | Eight cache rules you can toggle one by one, a schedule, low-disk trigger, *what would be deleted?* preview, and optional RAM relief that closes the apps you chose when memory stays tight. |
-| ✨ **Smart Cleanup** | A tiny on-device model (~1 KB) ranks what you used and then left behind: idle projects' `node_modules`, leftovers of apps you removed, old Playwright / Node / Python / Homebrew / device-support versions, AI models you tried once. Every suggestion says *why* and how confident it is. It learns from what you clean, what you hide and whether cleaned folders come back. Caches that refill right away are flagged as not worth cleaning, and old-but-important files are never suggested. |
+| 🤖 **Automation** | Eight cache rules you can toggle one by one, a schedule, low-disk trigger, *what would be deleted?* preview, optional RAM relief that closes the apps you chose when memory stays tight, and **Smart mode**: hand cleanup to the learned model, which only cleans what it is very sure about. |
+| ✨ **Smart Cleanup** | An on-device model (a logistic model plus a small neural network, trained on your own decisions) ranks what you used and then left behind: idle projects' `node_modules`, leftovers of apps you removed, old Playwright / Node / Python / Homebrew / device-support versions, AI models you tried once. Every suggestion says *why* and how confident it is. It learns from what you clean, what you hide and whether cleaned folders come back, and remembers your choices per app, project and folder. Caches that refill right away are flagged as not worth cleaning, and old-but-important files are never suggested. |
 | 🛡️ **Never touch list** | Right-click any item or whole project to exclude it forever. Respected by every scan, preset, the automation and the deletion engine itself. |
-| 🌓 **Glass look: Light, Dark or System** | Frosted glass cards and a translucent sidebar over a soft purple, pink and teal background, with gradient buttons for the main actions. The background is drawn once and the blur runs on the GPU, so it costs no extra CPU. Pick the theme in *Settings › Appearance and language*. The sidebar collapses into a slim icon rail instead of disappearing. |
+| 🌓 **Glass look: Light, Dark or System** | Frosted glass cards and a translucent sidebar over a soft purple, pink and teal background, with gradient buttons for the main actions. The background is drawn once and only scaled afterwards. Pick the theme in *Settings › Appearance and language*. The sidebar collapses into a slim framed icon rail instead of disappearing. |
 | 🌐 **Turkish, English and Russian** | Follows your Mac's language (Turkish or Russian if macOS uses it, English otherwise) and can be switched in Settings at any time, no restart needed. |
 | 🪶 **Tiny footprint** | Native SwiftUI, ~55 MB RAM, < 1 % CPU when idle. No root, no helper, no background daemon. Builds without Xcode. |
 
@@ -152,15 +152,16 @@ Every button says what it does, and the destructive ones are red. App buttons ap
 ### Automation
 
 <p align="center">
-  <img src="docs/images/automation.png" width="820" alt="Automation screen: two task cards with question-style rules, rule chips with sizes and collapsible sections">
+  <img src="docs/images/automation.png" width="820" alt="Automation screen: task cards with question-style rules, rule chips with sizes, Smart mode and collapsible sections">
 </p>
 
-The tab holds exactly two jobs, each a card with one on/off switch and a plain question-and-answer rule:
+The tab holds three jobs, each a card with one on/off switch and a plain question-and-answer rule:
 
 - **Clean caches automatically**: *When?* (hourly … weekly, or no schedule) · *If the disk fills up?* (clean right away below 5–50 GB free) · *What?* (rule chips showing how much each would free; hover for details). The footer says when it runs next and what it did last; **What gets deleted?** lists exactly what would go, **Run now** runs it now.
+- **Smart mode: let the model clean**: *How often?* (daily, every 3 days, weekly) · *How sure must it be?* (80 / 90 / 95 %). It cleans only items that can be recreated, where both the logistic model and the neural network clear the bar, and never personal file kinds, running apps or busy projects. It does nothing until the model has seen 10 of your decisions. **What gets deleted?** lists the items with their confidence.
 - **Quit apps when memory is tight**: *When?* (pressure high / critical / swap above X %, for N minutes) · *Which apps?* (your list) · *Which of them?* (only those unused for N minutes). The footer shows whether the condition is met right now and who is next.
 
-*Never touched*, *Advanced* (notifications, running apps, log age, cooldown) and *History* are folded away until you need them. Both jobs are **off by default**.
+*Never touched*, *Advanced* (notifications, running apps, log age, cooldown) and *History* are folded away until you need them. All jobs are **off by default**.
 
 ### Smart Cleanup
 
@@ -202,8 +203,15 @@ passwords, `node_modules`, `.venv`, Downloads, large files, Trash and your *Neve
 
 ## Smart Cleanup: how it learns
 
-It is machine learning in the plainest form that works on one person's data: **logistic regression**, about 15 weights
-plus one starting bias per kind of suggestion. No neural network, no Core ML, no download, no cloud.
+Two models, both trained only on your Mac with your own decisions. No Core ML, no download, no cloud.
+
+- **Logistic regression:** about 15 weights plus one starting bias per kind of suggestion. It starts from hand-tuned
+  weights, so it is sensible on day one, learns one small step per decision and writes the *why* line.
+- **Neural network:** 29 inputs → 32 → 16 → 1. The inputs are the same features, the kind of suggestion and four memory
+  inputs: how often you accept this kind, how often you accept things from the same app / project / folder, how much
+  evidence there is for that group, and how full the disk is. Every decision is kept in an example archive (up to
+  40,000, about 7 MB) and the network is retrained on all of it after each decision (well under a second). Its say in
+  the final score grows with the number of examples, up to 75 %, and stays at zero until you have made decisions both ways.
 
 | Part | What it is |
 | --- | --- |
@@ -211,7 +219,7 @@ plus one starting bias per kind of suggestion. No neural network, no Core ML, no
 | Starting point | Weights tuned by hand from the cleanup rules, so it gives sensible suggestions on day one |
 | Learns from | Cleaning a suggestion (yes) · **Don't suggest** (no, and that path is muted) · a cleaned folder refilling within 7 days (no) · a cleaned folder not coming back for 30 days (yes) |
 | Guard rails | Each update is small and pulled back toward the starting weights, so one click can't wreck it |
-| Memory | Model ~1 KB; size history (up to 45 samples per path) is a few tens of KB on disk and loaded only while analysing |
+| Memory | Logistic model ~1 KB, network ~18 KB, example archive up to ~7 MB; size history (up to 45 samples per path) is a few tens of KB. Loaded only while analysing or learning |
 | When it runs | When you open the tab (at most every 6 hours), after regular and quick cleanups, and once a day in the background via the automation check. No daemon |
 | Explanations | The reason line comes from the features that pushed the score up the most |
 
@@ -268,8 +276,10 @@ MultiMac errs on the side of not deleting:
    deletion, and a folder that contains an excluded path is not removed.
 4. **Age limits** for logs and saved window states.
 5. **Safety classifier** in the storage map marks system, app-data and personal paths before you can delete them.
-6. **Smart Cleanup only suggests.** Its suggestions come only from paths the deletion engine's final gate allows,
-   personal-looking folders are never suggested, and nothing is deleted until you confirm.
+6. **Smart Cleanup only suggests, unless you turn on Smart mode.** Its suggestions come only from paths the deletion
+   engine's final gate allows, personal-looking folders are never suggested, and nothing is deleted until you confirm.
+   Smart mode deletes only regenerable items both models are sure about, after at least 10 of your decisions; its own
+   cleanups never count as your decisions, only their outcome (did it refill?) is learned.
 
 ## Installation
 
@@ -355,7 +365,7 @@ xattr -dr com.apple.quarantine /Applications/MultiMac.app
 | CPU when idle | < 1 % (3-second updates) |
 | Cleanup scan | ~7 s for caches and build leftovers, ~17 s including the large-file search |
 | Storage map | ~630 k files scanned in ~17 s, kept as ~16 k nodes in memory |
-| Smart Cleanup | ~60 candidates analysed in ~17 s; model ~1 KB, history ~11 KB on disk |
+| Smart Cleanup | ~60 candidates analysed in ~12 s; network retrained in < 0.3 s even on a full 40,000-example archive |
 
 Small folders in the storage map are collapsed and rescanned on demand, views observe only the data they show, the
 window's minimum-size computation is cut off so live updates don't re-layout the whole window, and long lists are lazy.
@@ -364,7 +374,8 @@ window's minimum-size computation is cut off so live updates don't re-layout the
 
 - Smart Cleanup needs a week or two of history before it can tell refilling caches from abandoned folders.
 - Ad-hoc signed, not notarised; meant to be built locally.
-- No root helper: system-wide caches (`/Library/Caches`, `/private/var`) are shown but never cleaned.
+- No root helper: system-wide caches (`/Library/Caches`, `/private/var`) are shown but never cleaned. Root-only folders
+  are measured on request through the standard administrator prompt, read-only.
 - Apple silicon and macOS 15+ only.
 - Rebuilding with the default ad-hoc signature resets Full Disk Access; sign with a stable identity to avoid it (below).
 
@@ -416,8 +427,8 @@ Sources/MultiMac/
 ├── App/        Entry point, AppState & navigation, --selftest / --snapshot
 ├── Core/       Memory, disk & process readers, dev server finder, alerts, RAM relief, overview data
 ├── Cleanup/    Models & automation rules, scanner, large-file finder, deletion engine & store
-├── Storage/    fts(3) walker, disk scanner, safety classifier, treemap layout, storage store
-├── Smart/      Smart Cleanup: features & model, size history, detectors, analysis & feedback store
+├── Storage/    fts(3) walker, disk scanner, system volume & administrator scan, safety classifier, treemap layout, storage store
+├── Smart/      Smart Cleanup: features, logistic model & neural network, size history, detectors, analysis, smart automation
 └── UI/         Menu bar panel, main window, Overview, Cleanup, Storage, Memory, Automation, Smart Cleanup, Settings, theme
 Resources/      Info.plist, AppIcon.icns
 scripts/        build.sh, make-dmg.sh, make-icon.sh / .swift, toolchain-fix (VFS overlay for broken CLT)
