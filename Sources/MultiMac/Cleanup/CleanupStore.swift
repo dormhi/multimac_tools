@@ -28,11 +28,15 @@ enum CleanupEngine {
         }
     }
 
-    static func clean(_ items: [CleanupItem], toTrash: Bool = false) -> CleanupResult {
+    /// progress: (biten öğe, toplam, şu anki öğe başlığı, şimdiye kadar açılan alan). Arka plan iş parçacığından çağrılır.
+    static func clean(_ items: [CleanupItem], toTrash: Bool = false,
+                      progress: (@Sendable (Int, Int, String, Int64) -> Void)? = nil) -> CleanupResult {
         var result = CleanupResult()
         result.trashed = toTrash
         let excluded = Exclusions.all
-        for item in items {
+        for (index, item) in items.enumerated() {
+            progress?(index, items.count, item.title, result.freed)
+            defer { if index == items.count - 1 { progress?(items.count, items.count, item.title, result.freed) } }
             // Yaş sınırlı öğeler (günlükler, pencere durumları): yalnızca eski dosyalar silinir.
             if let days = item.minAgeDays {
                 var freed: Int64 = 0
@@ -149,6 +153,8 @@ final class CleanupStore: ObservableObject {
     @Published private(set) var quickState: QuickState = .idle
     @Published private(set) var lastAutoDate: Date?
     @Published private(set) var lastAutoBytes: Int64 = 0
+    /// Ortadaki "Temizleniyor" kartı: silme ve ardından listenin yenilenmesi boyunca görünür.
+    @Published private(set) var progressCard: CleaningProgress?
 
     var onDiskChanged: (() -> Void)?
     /// Otomatik kontrolün her turunda (15 dk) çağrılır.
@@ -367,14 +373,26 @@ final class CleanupStore: ObservableObject {
         guard !targets.isEmpty, !isBusy else { return }
         isCleaning = true
         let toTrash = UserDefaults.standard.bool(forKey: Prefs.deleteToTrash)
+        progressCard = CleaningProgress(total: targets.count, toTrash: toTrash, goal: targets.reduce(0) { $0 + $1.size })
         let result = await Task.detached(priority: .userInitiated) {
-            CleanupEngine.clean(targets, toTrash: toTrash)
+            CleanupEngine.clean(targets, toTrash: toTrash) { done, _, title, freed in
+                Task { @MainActor [weak self] in
+                    guard let self, self.progressCard?.phase == .cleaning else { return }
+                    self.progressCard?.done = max(self.progressCard?.done ?? 0, done)
+                    self.progressCard?.current = title
+                    self.progressCard?.freed = freed
+                }
+            }
         }.value
         lastResult = result
         isCleaning = false
+        progressCard?.done = targets.count
+        progressCard?.freed = result.freed
+        progressCard?.phase = .refreshing
         onDiskChanged?()
         await SmartDisk.shared.recordCleaned(targets.map { ($0.id, $0.size) })
         await scanAll()
+        progressCard = nil
     }
 
     // MARK: Hızlı / otomatik temizlik
@@ -472,4 +490,16 @@ enum Notifier {
         let req = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
         UNUserNotificationCenter.current().add(req)
     }
+}
+
+/// Temizlik sürerken ortada gösterilen ilerleme.
+struct CleaningProgress: Equatable {
+    enum Phase { case cleaning, refreshing }
+    var phase: Phase = .cleaning
+    var done = 0
+    var total: Int
+    var current = ""
+    var freed: Int64 = 0
+    var toTrash: Bool
+    var goal: Int64
 }

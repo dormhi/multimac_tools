@@ -52,6 +52,11 @@ struct CleanupView: View {
                 projectList
             }
         }
+        .overlay {
+            if let p = cleanup.progressCard { CleaningOverlay(progress: p) }
+        }
+        .animation(.easeInOut(duration: 0.2), value: cleanup.progressCard?.phase)
+        .animation(.easeInOut(duration: 0.2), value: cleanup.progressCard == nil)
         .task {
             if cleanup.items.isEmpty && !cleanup.isScanning { await cleanup.scanAll() }
         }

@@ -200,3 +200,86 @@ struct SwapInsightCard: View {
         .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
+
+/// Silme sürerken ekranın ortasında beliren kart: dönen halka, nabız atan simge, öğe öğe ilerleme.
+/// Altındaki ekranı kilitler; böylece temizlik bitmeden ikinci bir işlem başlatılamaz.
+struct CleaningOverlay: View {
+    let progress: CleaningProgress
+    @State private var spin = false
+
+    private var fraction: Double {
+        progress.phase == .refreshing ? 1 : Double(progress.done) / Double(max(1, progress.total))
+    }
+
+    var body: some View {
+        ZStack {
+            Rectangle().fill(.black.opacity(0.22)).ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture {}
+            VStack(spacing: 16) {
+                ZStack {
+                    Circle().stroke(Color.primary.opacity(0.08), lineWidth: 6)
+                    Circle()
+                        .trim(from: 0, to: 0.28)
+                        .stroke(Surface.accentGradient, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                        .rotationEffect(.degrees(spin ? 360 : 0))
+                        .animation(.linear(duration: 1.1).repeatForever(autoreverses: false), value: spin)
+                    Image(systemName: progress.phase == .refreshing ? "arrow.triangle.2.circlepath" : (progress.toTrash ? "trash" : "sparkles"))
+                        .font(.system(size: 30, weight: .semibold))
+                        .foregroundStyle(Surface.accentGradient)
+                        .symbolEffect(.pulse, options: .repeating)
+                }
+                .frame(width: 84, height: 84)
+
+                VStack(spacing: 4) {
+                    Text(title).font(.title3.weight(.semibold))
+                    Text(subtitle)
+                        .font(.callout).foregroundStyle(.secondary)
+                        .lineLimit(1).truncationMode(.middle)
+                        .frame(maxWidth: 300)
+                }
+
+                VStack(spacing: 6) {
+                    ProgressView(value: fraction)
+                        .progressViewStyle(.linear)
+                        .tint(.purple)
+                        .frame(width: 260)
+                        .animation(.easeOut(duration: 0.25), value: fraction)
+                    Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                }
+            }
+            .padding(.horizontal, 36)
+            .padding(.vertical, 28)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Surface.edge, lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.25), radius: 30, y: 10)
+        }
+        .onAppear { spin = true }
+        .transition(.opacity.combined(with: .scale(scale: 0.96)))
+    }
+
+    private var title: String {
+        switch progress.phase {
+        case .cleaning: progress.toTrash ? L("Çöp Kutusuna taşınıyor…", "Moving to Trash…", "Перемещение в Корзину…") : L("Temizleniyor…", "Cleaning…", "Очистка…")
+        case .refreshing: L("Liste yenileniyor…", "Refreshing the list…", "Обновление списка…")
+        }
+    }
+
+    private var subtitle: String {
+        switch progress.phase {
+        case .cleaning: progress.current.isEmpty ? L("Hazırlanıyor", "Getting ready", "Подготовка") : progress.current
+        case .refreshing: L("\(Fmt.bytes(progress.freed)) yer açıldı", "Freed \(Fmt.bytes(progress.freed))", "Освобождено \(Fmt.bytes(progress.freed))")
+        }
+    }
+
+    private var detail: String {
+        switch progress.phase {
+        case .cleaning:
+            L("\(min(progress.done + 1, progress.total)) / \(progress.total) öğe · \(Fmt.bytes(progress.freed)) / \(Fmt.bytes(progress.goal))",
+              "Item \(min(progress.done + 1, progress.total)) of \(progress.total) · \(Fmt.bytes(progress.freed)) of \(Fmt.bytes(progress.goal))",
+              "Объект \(min(progress.done + 1, progress.total)) из \(progress.total) · \(Fmt.bytes(progress.freed)) из \(Fmt.bytes(progress.goal))")
+        case .refreshing:
+            L("Kalan dosyalar yeniden ölçülüyor", "Measuring what's left", "Пересчёт оставшегося")
+        }
+    }
+}

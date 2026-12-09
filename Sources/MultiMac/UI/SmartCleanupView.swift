@@ -50,6 +50,10 @@ struct SmartCleanupView: View {
                 .padding(.bottom, 24)
             }
         }
+        .overlay {
+            if let p = smart.progressCard { CleaningOverlay(progress: p) }
+        }
+        .animation(.easeInOut(duration: 0.2), value: smart.progressCard == nil)
         .task { await smart.analyzeIfNeeded() }
         .alert(toTrash ? L("Seçilenler Çöp Kutusuna taşınsın mı?", "Move the selected items to the Trash?", "Переместить выбранное в Корзину?")
                        : L("Seçilenler kalıcı olarak silinsin mi?", "Permanently delete the selected items?", "Удалить выбранное навсегда?"),
@@ -240,7 +244,10 @@ private struct ModelCard: View {
                 FlowChips(chips: [
                     L("\(smart.stats.observedPaths) klasör izleniyor", "\(smart.stats.observedPaths) folders watched", "Отслеживается папок: \(smart.stats.observedPaths)"),
                     L("\(smart.stats.decisions) karardan öğrendi", "Learned from \(smart.stats.decisions) decisions", "Обучено на решениях: \(smart.stats.decisions)"),
-                    L("Model 1 KB · geçmiş \(Fmt.bytes(smart.stats.diskBytes))", "Model 1 KB · history \(Fmt.bytes(smart.stats.diskBytes))", "Модель 1 КБ · история \(Fmt.bytes(smart.stats.diskBytes))"),
+                    L("Model ve geçmiş \(Fmt.bytes(smart.stats.diskBytes))", "Model and history \(Fmt.bytes(smart.stats.diskBytes))", "Модель и история \(Fmt.bytes(smart.stats.diskBytes))"),
+                    smart.stats.netShare > 0
+                        ? L("Sinir ağı payı %\(Int(smart.stats.netShare * 100)) · \(smart.stats.examples) örnek", "Neural net share \(Int(smart.stats.netShare * 100))% · \(smart.stats.examples) examples", "Доля нейросети \(Int(smart.stats.netShare * 100))% · примеров: \(smart.stats.examples)")
+                        : L("Sinir ağı: hem temizlediğin hem önermediğin birkaç karar bekliyor", "Neural net: waiting for a few decisions both ways", "Нейросеть: ждёт решений в обе стороны"),
                 ] + (smart.stats.hidden > 0 ? [L("\(smart.stats.hidden) aday elendi", "\(smart.stats.hidden) candidates filtered out", "Отсеяно кандидатов: \(smart.stats.hidden)")] : []))
             }
             Spacer(minLength: 12)
