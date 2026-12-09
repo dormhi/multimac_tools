@@ -28,6 +28,23 @@ struct SettingsView: View {
     @State private var hasFDA = FullDiskAccess.isGranted
 
     var body: some View {
+        // Başlık formun üstünde ayrı durur: form kaydırılınca satırlar başlığın altından geçmez, kesilir.
+        VStack(spacing: 0) {
+            PageHeader(title: MainTab.settings.title,
+                       subtitle: L("Görünüm, dil, klasörler ve korunanlar", "Appearance, language, folders and protected items", "Оформление, язык, папки и защищённое")) { EmptyView() }
+            form
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            hasFDA = FullDiskAccess.isGranted
+        }
+        .onAppear {
+            hasFDA = FullDiskAccess.isGranted
+            exclusions = Exclusions.all
+            protectedApps = Prefs.list(Prefs.protectedApps)
+        }
+    }
+
+    private var form: some View {
         Form {
             Section(L("Görünüm ve dil", "Appearance and language", "Оформление и язык")) {
                 Picker(L("Tema", "Theme", "Тема"), selection: $appearance) {
@@ -178,18 +195,7 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            PageHeader(title: MainTab.settings.title,
-                       subtitle: L("Görünüm, dil, klasörler ve korunanlar", "Appearance, language, folders and protected items", "Оформление, язык, папки и защищённое")) { EmptyView() }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            hasFDA = FullDiskAccess.isGranted
-        }
-        .onAppear {
-            hasFDA = FullDiskAccess.isGranted
-            exclusions = Exclusions.all
-            protectedApps = Prefs.list(Prefs.protectedApps)
-        }
+        .clipped()
     }
 
     private var runningAppNames: [String] {
