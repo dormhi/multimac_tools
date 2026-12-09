@@ -192,6 +192,8 @@ struct SettingsView: View {
                     Text(FullDiskAccess.staleHint).font(.caption).foregroundStyle(.secondary)
                 }
             }
+
+            AboutSection()
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)

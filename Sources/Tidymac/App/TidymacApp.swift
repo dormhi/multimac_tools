@@ -185,6 +185,11 @@ struct TidymacApp: App {
         }
         .defaultSize(width: 1180, height: 760)
         .defaultLaunchBehavior(.presented)
+        .commands {
+            CommandGroup(replacing: .appInfo) {
+                Button(L("Tidymac Hakkında", "About Tidymac", "О Tidymac")) { AboutPanel.show() }
+            }
+        }
     }
 }
 

@@ -244,8 +244,8 @@ macOS'un *son kullanılma* tarihi her zaman güncellenmez; yoksa *bilinmiyor* sa
 ## RAM: neden "RAM temizleyici" yok?
 
 `purge` gibi komutlar yalnızca macOS'un bir uygulama belleğe ihtiyaç duyduğu an zaten kendisi boşalttığı dosya
-önbelleğini siler; root ister ve sistemi bir süre yavaşlatır. [Mole](https://github.com/tw93/Mole) de swap / bellek
-ayarlarını aynı nedenle ("doğrudan sanal bellek işlemleri sistem çökmesi riski taşır") kaldırdı.
+önbelleğini siler; root ister ve sistemi bir süre yavaşlatır. Sanal belleğe doğrudan müdahale etmek de sistemi
+çökertme riski taşır.
 
 Gerçekten bellek açmanın tek güvenli yolu kullanmadığın uygulamaları kapatmak. Tidymac bunu kolaylaştırır ve
 istersen otomatikleştirir:
