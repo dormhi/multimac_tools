@@ -71,14 +71,14 @@ MultiMac bunun tersi: alanın ve belleğin tam olarak nereye gittiğini göstere
 | --- | --- |
 | ⚡ **Menü çubuğundan hızlı temizlik** | Tek tıkla otomasyon kurallarının izin verdiği her şeyi tarar ve siler. Canlı RAM / swap / disk kutuları ve kapatma butonuyla en çok bellek kullanan uygulamalar. Varsayılan olarak yalnızca simge; çentiğin arkasında kaybolmaz. |
 | 📊 **Genel Bakış** | Nedenleriyle sağlık özeti, büyük RAM / swap / disk göstergeleri, *disk nereye gidiyor?* (Kütüphane, Uygulamalar, Projeler, geliştirici araçları, İndirilenler…), kategori ve kipe göre temizlenebilir alan, bellek dağılımı, en büyük projeler ve çalışan dev server'lar. **Her yüzde tıklanabilir** ve doğru ekranı, filtrelenmiş olarak açar. |
-| 🧹 **Detaylı temizlik** | Uygulama önbellekleri, geliştirici önbellekleri, proje build kalıntıları, Xcode, günlükler, İndirilenler, büyük ve eski dosyalar, Çöp Kutusu. *Güvenli / Dengeli / Agresif* kipleri, proje görünümü, arama, boyut ve yaş filtreleri, sıralama, alt klasörleri tek tek seçme, kalıcı silme veya Çöp Kutusuna taşıma. |
-| 🗺️ **Depolama haritası** | Tüm diskin, ev klasörünün veya herhangi bir klasörün SpaceSniffer tarzı iç içe treemap'i. Renkli güvenlik işaretleri (sistem / dikkat / silinebilir / senin) ve korunan bir şeyi silmeden önce güçlü uyarı. *Sistem Verisi*ni açıklar. |
+| 🧹 **Detaylı temizlik** | Uygulama önbellekleri, geliştirici önbellekleri, proje build kalıntıları, Xcode, günlükler, İndirilenler, büyük ve eski dosyalar, Çöp Kutusu. *Güvenli / Dengeli / Agresif* kipleri, proje görünümü, arama, boyut ve yaş filtreleri, sıralama, alt klasörleri tek tek seçme, kalıcı silme veya Çöp Kutusuna taşıma. Silerken ortada açılan **Temizleniyor…** kartı öğe öğe ilerlemeyi ve açılan alanı, ardından yeniden taramayı gösterir. |
+| 🗺️ **Depolama haritası** | Tüm diskin, ev klasörünün veya herhangi bir klasörün SpaceSniffer tarzı iç içe treemap'i. Renkli güvenlik işaretleri (sistem / dikkat / silinebilir / senin) ve korunan bir şeyi silmeden önce güçlü uyarı. Mühürlü **macOS sistem birimi** (`/System`, `/usr`…) ayrı ve silinemez bir blok olarak görünür; yalnızca root'un okuyabildiği klasörler (`/private/var/db`…) **Yönetici Olarak Tara** ile ölçülür (tek bir macOS parola penceresi, yalnızca okuma). |
 | 🧠 **Bellek yöneticisi** | Yardımcı süreçleriyle gruplanmış uygulamalar, 30 dakikalık RAM ve swap grafiği, korunan uygulamalar, swap yüzdesi, kritik baskı ve sınırı aşan uygulamalar için uyarılar. Sade dilli **swap yorumu** swap'in gerçekten sorun olup olmadığını ve belleği geri almak için uzun süredir açık hangi uygulamayı **yeniden başlatman** gerektiğini söyler. Her tuşun üzerinde ne yaptığı yazar: *Yeniden Başlat*, *Kapat*, *Zorla Kapat*. Bellek, Etkinlik Monitörü gibi 1024 tabanlı birimle gösterilir; 8 GB RAM *8 GB* yazar. |
 | 🛰️ **Dev server bulucu** | TCP portu dinleyen her süreç; proje klasörü, port (`localhost`'u açar), çalışma süresi ve bellekle. Üç gün önce unuttuğun `npm run dev`'i bul. |
-| 🤖 **Otomasyon** | Tek tek açılıp kapatılabilen sekiz önbellek kuralı, zamanlama, disk azalınca tetikleme, *ne silinir?* önizlemesi ve bellek sıkıştığında senin seçtiğin uygulamaları kapatan isteğe bağlı RAM rahatlatma. |
-| ✨ **Akıllı Temizlik** | Cihaz üstü küçük bir model (~1 KB) kullanıp bıraktıklarını sıralar: boştaki projelerin `node_modules`'ı, sildiğin uygulamaların kalıntıları, eski Playwright / Node / Python / Homebrew / cihaz sembolü sürümleri, bir kere denediğin yapay zeka modelleri. Her öneri *neden* önerildiğini ve ne kadar emin olduğunu söyler. Temizlediklerinden, gizlediklerinden ve temizlenen klasörlerin geri dolup dolmadığından öğrenir. Hemen geri dolan önbellekleri "temizlemeye değmez" diye ayırır, eski ama önemli dosyaları asla önermez. |
+| 🤖 **Otomasyon** | Tek tek açılıp kapatılabilen sekiz önbellek kuralı, zamanlama, disk azalınca tetikleme, *ne silinir?* önizlemesi bellek sıkıştığında senin seçtiğin uygulamaları kapatan isteğe bağlı RAM rahatlatma ve **Akıllı kip**: temizliği öğrenen modele bırak, yalnızca çok emin olduklarını temizlesin. |
+| ✨ **Akıllı Temizlik** | Cihaz üstünde, yalnızca senin kararlarınla eğitilen bir model (lojistik model + küçük bir sinir ağı) kullanıp bıraktıklarını sıralar: boştaki projelerin `node_modules`'ı, sildiğin uygulamaların kalıntıları, eski Playwright / Node / Python / Homebrew / cihaz sembolü sürümleri, bir kere denediğin yapay zeka modelleri. Her öneri *neden* önerildiğini ve ne kadar emin olduğunu söyler. Temizlediklerinden, gizlediklerinden ve temizlenen klasörlerin geri dolup dolmadığından öğrenir; kararlarını uygulama, proje ve klasör bazında hatırlar. Hemen geri dolan önbellekleri "temizlemeye değmez" diye ayırır, eski ama önemli dosyaları asla önermez. |
 | 🛡️ **Asla dokunma listesi** | Bir öğeye veya projenin tamamına sağ tıklayıp kalıcı olarak hariç tut. Her tarama, kip, otomasyon ve silme motorunun kendisi buna uyar. |
-| 🌓 **Cam görünüm: Açık, Koyu veya Sistem** | Yumuşak mor, pembe ve turkuaz bir zemin üstünde buzlu cam kartlar ve yarı saydam kenar çubuğu; ana eylemler için degrade butonlar. Zemin bir kez çizilir, bulanıklığı ekran kartı yapar; işlemciye ek yük getirmez. Tema *Ayarlar › Görünüm ve dil* bölümünden seçilir. Kenar çubuğu kaybolmak yerine ince bir simge rayına daralır. |
+| 🌓 **Cam görünüm: Açık, Koyu veya Sistem** | Yumuşak mor, pembe ve turkuaz bir zemin üstünde buzlu cam kartlar ve yarı saydam kenar çubuğu; ana eylemler için degrade butonlar. Zemin bir kez çizilir, sonra yalnızca ölçeklenir. Tema *Ayarlar › Görünüm ve dil* bölümünden seçilir. Kenar çubuğu kaybolmak yerine çerçeveli ince bir simge rayına daralır. |
 | 🌐 **Türkçe, İngilizce ve Rusça** | Mac'in diline uyar (macOS Türkçe veya Rusçaysa o dil, değilse İngilizce); Ayarlar'dan istediğin an değiştirilebilir, yeniden başlatma gerekmez. |
 | 🪶 **Hafif** | Yerel SwiftUI, ~55 MB RAM, boştayken < %1 CPU. Root yok, yardımcı yok, arka plan servisi yok. Xcode olmadan derlenir. |
 
@@ -151,15 +151,16 @@ Her tuş ne yaptığını söyler, geri alınamayanlar kırmızıdır. Uygulama 
 ### Otomasyon
 
 <p align="center">
-  <img src="docs/images/tr/automation.png" width="820" alt="Otomasyon ekranı: soru-cevap kurallı iki görev kartı, boyutlu kural kutucukları ve katlanan bölümler">
+  <img src="docs/images/tr/automation.png" width="820" alt="Otomasyon ekranı: soru-cevap kurallı görev kartları, boyutlu kural kutucukları, Akıllı kip ve katlanan bölümler">
 </p>
 
-Sekmede yalnızca iki iş var; her biri tek açma/kapama anahtarı ve sade bir soru-cevap kuralı olan bir kart:
+Sekmede üç iş var; her biri tek açma/kapama anahtarı ve sade bir soru-cevap kuralı olan bir kart:
 
 - **Önbellekleri kendiliğinden temizle:** *Ne zaman?* (her saat … her hafta ya da zamanlama yok) · *Disk dolarsa?* (boş alan 5–50 GB'ın altına inince hemen temizle) · *Neler temizlensin?* (her birinin ne kadar yer açacağını gösteren kutucuklar; üzerine gelince ayrıntısı çıkar). Alt satır bir sonraki çalışmayı ve son yapılanı söyler; **Ne silinir?** tam listeyi gösterir, **Şimdi çalıştır** hemen uygular.
+- **Akıllı kip: temizliği modele bırak:** *Ne sıklıkla?* (her gün, 3 günde bir, her hafta) · *Ne kadar emin olsun?* (%80 / %90 / %95). Yalnızca yeniden oluşturulabilen ve hem lojistik modelin hem sinir ağının eşiği geçtiği öğeleri temizler; kişisel dosya türlerine, açık uygulamalara ve üzerinde çalıştığın projelere dokunmaz. Model senin 10 kararını görmeden hiçbir şey yapmaz. **Ne silinir?** öğeleri güven yüzdeleriyle listeler.
 - **Bellek sıkışınca uygulama kapat:** *Ne zaman?* (baskı yüksek / kritik / swap %X dolunca, N dakika sürerse) · *Hangi uygulamalar?* (senin listen) · *Hangileri kapansın?* (yalnızca N dakikadır kullanmadıkların). Alt satır koşulun şu an sağlanıp sağlanmadığını ve sırada kimin olduğunu gösterir.
 
-*Asla dokunulmayanlar*, *Gelişmiş* (bildirimler, açık uygulamalar, günlük yaşı, bekleme süresi) ve *Geçmiş* gerekene kadar kapalı durur. İki iş de **varsayılan olarak kapalı**.
+*Asla dokunulmayanlar*, *Gelişmiş* (bildirimler, açık uygulamalar, günlük yaşı, bekleme süresi) ve *Geçmiş* gerekene kadar kapalı durur. Tüm işler **varsayılan olarak kapalı**.
 
 ### Akıllı Temizlik
 
@@ -202,8 +203,15 @@ listen.
 
 ## Akıllı Temizlik: nasıl öğrenir?
 
-Tek bir kişinin verisiyle çalışan en sade makine öğrenmesi: **lojistik regresyon**, yaklaşık 15 ağırlık ve her öneri
-türü için bir başlangıç sabiti. Sinir ağı, Core ML, indirme ya da bulut yok.
+İki model var; ikisi de yalnızca senin Mac'inde, senin kararlarınla eğitilir. Core ML, indirme ya da bulut yok.
+
+- **Lojistik regresyon:** yaklaşık 15 ağırlık ve her öneri türü için bir başlangıç sabiti. Elle ayarlanmış ağırlıklarla
+  başladığı için ilk günden makul öneri verir, her kararda küçük bir adım öğrenir ve *neden* satırını yazar.
+- **Sinir ağı:** 29 girdi → 32 → 16 → 1. Girdiler aynı özellikler, öneri türü ve dört hafıza girdisidir: bu türü ne
+  sıklıkla kabul ettiğin, aynı uygulama / proje / klasörden gelenleri ne sıklıkla kabul ettiğin, o grup için ne kadar
+  kanıt olduğu ve diskin ne kadar dolu olduğu. Her karar bir örnek arşivinde tutulur (en çok 40.000, yaklaşık 7 MB) ve
+  ağ her karardan sonra hepsiyle yeniden eğitilir (bir saniyenin çok altında). Nihai puandaki payı örnek sayısıyla artar
+  (en çok %75); iki yönde de kararın olana kadar sıfırdır.
 
 | Parça | Ne |
 | --- | --- |
@@ -211,7 +219,7 @@ türü için bir başlangıç sabiti. Sinir ağı, Core ML, indirme ya da bulut 
 | Başlangıç | Temizlik kurallarından elle ayarlanmış ağırlıklar; ilk günden makul öneriler verir |
 | Neyden öğrenir | Öneriyi temizlemen (evet) · **Önerme** (hayır, o yol susturulur) · temizlenen klasörün 7 gün içinde geri dolması (hayır) · 30 gün boyunca geri gelmemesi (evet) |
 | Korkuluklar | Her güncelleme küçüktür ve başlangıç ağırlıklarına doğru geri çekilir; tek bir tıklama modeli bozamaz |
-| Bellek | Model ~1 KB; boyut geçmişi (yol başına en fazla 45 ölçüm) diskte birkaç on KB, yalnızca analiz sırasında yüklenir |
+| Bellek | Lojistik model ~1 KB, sinir ağı ~18 KB, örnek arşivi en çok ~7 MB; boyut geçmişi (yol başına en fazla 45 ölçüm) birkaç on KB. Yalnızca analiz ve öğrenme sırasında yüklenir |
 | Ne zaman çalışır | Sekmeyi açınca (en fazla 6 saatte bir), normal ve hızlı temizliklerden sonra ve otomasyon kontrolüyle arka planda günde bir kez. Arka plan servisi yok |
 | Açıklamalar | Neden satırı, puanı en çok yükselten özelliklerden üretilir |
 
@@ -272,8 +280,10 @@ MultiMac şüphede kalınca silmez:
    hariç tutulan bir yol içeren klasör silinmez.
 4. Günlükler ve pencere durumları için **yaş sınırları**.
 5. Depolama haritasındaki **güvenlik sınıflandırıcısı**, sistem, uygulama verisi ve kişisel yolları silmeden önce işaretler.
-6. **Akıllı Temizlik yalnızca önerir.** Önerileri yalnızca silme motorunun son kapısının izin verdiği yollardan gelir,
-   kişisel görünen klasörler asla önerilmez ve sen onaylamadan hiçbir şey silinmez.
+6. **Akıllı Temizlik, Akıllı kip açılmadıkça yalnızca önerir.** Önerileri yalnızca silme motorunun son kapısının izin
+   verdiği yollardan gelir, kişisel görünen klasörler asla önerilmez ve sen onaylamadan hiçbir şey silinmez. Akıllı kip
+   yalnızca iki modelin de emin olduğu, yeniden oluşturulabilen öğeleri ve ancak en az 10 kararından sonra siler; kendi
+   temizlikleri senin kararın sayılmaz, yalnızca sonuçları (geri doldu mu?) öğrenilir.
 
 ## Kurulum
 
@@ -359,7 +369,7 @@ xattr -dr com.apple.quarantine /Applications/MultiMac.app
 | Boştayken CPU | < %1 (3 saniyelik güncellemeler) |
 | Temizlik taraması | Önbellekler ve build kalıntıları ~7 sn, büyük dosya aramasıyla ~17 sn |
 | Depolama haritası | ~630 bin dosya ~17 sn'de taranır, bellekte ~16 bin düğüm olarak tutulur |
-| Akıllı Temizlik | ~60 aday ~17 sn'de analiz edilir; model ~1 KB, geçmiş diskte ~11 KB |
+| Akıllı Temizlik | ~60 aday ~12 sn'de analiz edilir; sinir ağı 40.000 örneklik dolu arşivle bile 0,3 sn'nin altında yeniden eğitilir |
 
 Depolama haritasındaki küçük klasörler katlanır ve gerektiğinde yeniden taranır; görünümler yalnızca gösterdikleri
 veriyi izler; pencerenin minimum boyut hesabı kesilir, böylece canlı güncellemeler tüm pencereyi yeniden
@@ -370,6 +380,7 @@ yerleştirmez; uzun listeler lazy'dir.
 - Akıllı Temizlik'in geri dolan önbellekleri bırakılmış klasörlerden ayırabilmesi için bir iki haftalık geçmiş gerekir.
 - Ad-hoc imzalı, notarize edilmemiş; yerelde derlenmek için.
 - Root yardımcısı yok: sistem geneli önbellekler (`/Library/Caches`, `/private/var`) gösterilir ama asla temizlenmez.
+  Yalnızca root'un okuyabildiği klasörler istenince standart yönetici penceresiyle, yalnızca okunarak ölçülür.
 - Yalnızca Apple silicon ve macOS 15+.
 - Varsayılan ad-hoc imzayla yeniden derlemek Tam Disk Erişimi'ni sıfırlar; önlemek için sabit bir kimlikle imzala (aşağıda).
 
@@ -421,8 +432,8 @@ Sources/MultiMac/
 ├── App/        Giriş noktası, AppState ve yönlendirme, --selftest / --snapshot
 ├── Core/       Bellek, disk ve süreç okuyucuları, dev server bulucu, uyarılar, RAM rahatlatma, genel bakış verisi
 ├── Cleanup/    Modeller ve otomasyon kuralları, tarayıcı, büyük dosya bulucu, silme motoru ve store
-├── Storage/    fts(3) gezgini, disk tarayıcı, güvenlik sınıflandırıcısı, treemap yerleşimi, depolama store'u
-├── Smart/      Akıllı Temizlik: özellikler ve model, boyut geçmişi, dedektörler, analiz ve geri bildirim store'u
+├── Storage/    fts(3) gezgini, disk tarayıcı, sistem birimi ve yönetici taraması, güvenlik sınıflandırıcısı, treemap yerleşimi, depolama store'u
+├── Smart/      Akıllı Temizlik: özellikler, lojistik model ve sinir ağı, boyut geçmişi, dedektörler, analiz, akıllı otomasyon
 └── UI/         Menü paneli, ana pencere, Genel Bakış, Temizlik, Depolama, Bellek, Otomasyon, Akıllı Temizlik, Ayarlar, tema
 Resources/      Info.plist, AppIcon.icns
 scripts/        build.sh, make-dmg.sh, make-icon.sh / .swift, toolchain-fix (bozuk CLT için VFS overlay)
