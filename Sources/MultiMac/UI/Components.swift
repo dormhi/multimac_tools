@@ -250,7 +250,7 @@ struct CleaningOverlay: View {
             }
             .padding(.horizontal, 36)
             .padding(.vertical, 28)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(Surface.overlayCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Surface.edge, lineWidth: 0.5))
             .shadow(color: .black.opacity(0.25), radius: 30, y: 10)
         }
